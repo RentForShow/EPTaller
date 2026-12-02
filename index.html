@@ -405,7 +405,7 @@ function edInner(id){
   e.rows.forEach((r,i)=>{
     h+=`<div class="edrow ${pr?'pr':''}"><div class="edsel"><label>Filamento ${i+1}<select onchange="edSel('${id}',${i},this.value)">${filOptions(r.fid)}</select></label>${r.hint?`<div class="hint">${r.sw?`<i class="sw" style="background:${esc(r.sw)}"></i>`:''}${esc(r.hint)}</div>`:''}${(()=>{const ff=r.fid&&fil(r.fid);return ff?`<div class="hint" style="display:flex;align-items:center;gap:8px;margin-top:4px">${fSw(ff)} ${fColName(ff)}</div>`:''})()}</div>
     <label>${pr?(r.tot?'g en total (placa)':'g por pieza'):'Gramos por pieza'}<input type="number" min="0" step="any" inputmode="decimal" value="${r.g===''||r.g==null?'':esc(r.g)}" oninput="edG('${id}',${i},this.value)"></label>
-    ${pr?`<div class="edc"><span>Se restan</span><b id="ed_${id}_t${i}">–</b></div><div class="edc"><span>Quedarán</span><b id="ed_${id}_r${i}">–</b></div>`:''}
+    ${pr?`<div class="edc"><span>Gasto total</span><b id="ed_${id}_t${i}">–</b></div>`:''}
     <button class="ico" title="Quitar" aria-label="Quitar filamento" onclick="edDel('${id}',${i})">✕</button></div>`;
   });
   return h+`<button class="btn ghost" onclick="edAdd('${id}')">+ Añadir filamento</button>`;
@@ -419,13 +419,7 @@ function edCells(id){
   const e=ED[id];if(!e||e.mode!=='print')return;
   const T=Math.max(0,num(PD.piezas)),agg={},rg=r=>num(r.g)*(r.tot?1:T);
   e.rows.forEach(r=>{if(r.fid)agg[r.fid]=(agg[r.fid]||0)+rg(r)});
-  e.rows.forEach((r,i)=>{
-    const t=$('#ed_'+id+'_t'+i),q=$('#ed_'+id+'_r'+i);if(!t||!q)return;
-    t.textContent=n1(rg(r))+' g';
-    const f=fil(r.fid);
-    if(!f){q.textContent='–';q.className='';return}
-    const rem=num(f.gramos)-agg[r.fid];q.textContent=n0(rem)+' g';q.className=rem<0?'neg':'';
-  });
+  e.rows.forEach((r,i)=>{const t=$('#ed_'+id+'_t'+i);if(t)t.textContent=n1(rg(r))+' g'});
 }
 
 /* ---------- PANEL ---------- */
@@ -518,7 +512,7 @@ function vImprimir(){
   edInit('pd',PD.rows,'print',pdUpd);
   const ps=S.productos.filter(p=>p.tipo!=='Pack');
   const hist=S.impresiones.slice().sort((a,b)=>(b.fecha+b.id).localeCompare(a.fecha+a.id)).slice(0,25);
-  return`<h2>Imprimir</h2><p class="sub">Apunta lo que vas a imprimir en la Bambu Lab y los gramos de cada filamento: al registrarlo se restan del stock. Puedes escribirlo a mano o leerlo del archivo laminado de Bambu Studio.</p>
+  return`<h2>Imprimir</h2><p class="sub">Apunta lo que imprimes en la Bambu Lab: suma a Fabricados del producto y calcula el coste del plástico. No toca el stock de filamento, que llevas tú a mano en la pestaña Filamento.</p>
   <div class="grid2">
    <div>
     <section class="card"><h3>1 · Qué imprimes</h3>
@@ -533,16 +527,16 @@ function vImprimir(){
      </div>
      ${PD.productoId?'<p class="hint">Se ha cargado la receta de la ficha del producto (gramos y horas por pieza). Se multiplican por las piezas que imprimes. Puedes cambiarla para esta impresión.</p>':''}
     </section>
-    <section class="card"><h3>2 · Filamentos y gramos</h3>
+    <section class="card"><h3>2 · Filamentos y gramos (opcional)</h3>
      <div class="bar"><button class="btn ghost" onclick="$('#f3mf').click()">📂 Leer archivo de Bambu Studio (.3mf)</button></div>
      <p class="hint" style="margin-top:-4px">Exporta en Bambu Studio "Export plate sliced file" (.gcode.3mf). Lee los gramos de cada ranura; tú eliges a qué rollo del stock corresponde cada una. Si no tienes el archivo, escribe los gramos a mano.</p>
      ${edHtml('pd')}
-     <p class="hint">Los gramos son <b>por pieza</b> y se restan multiplicados por las piezas a imprimir. Los leídos de un archivo .3mf son el total de la placa y se restan tal cual.</p>
+     <p class="hint">Los gramos son <b>por pieza</b> y se multiplican por las piezas a imprimir. Los leídos de un archivo .3mf son el total de la placa. Solo sirven para calcular el coste del plástico: no se restan del stock.</p>
     </section>
    </div>
    <div>
     <section class="card dark" style="position:sticky;top:112px"><h3>3 · Resumen</h3><div id="psum"></div>
-     <button class="btn blue big" style="margin-top:12px" onclick="pdRegister()">Registrar impresión y restar filamento</button>
+     <button class="btn blue big" style="margin-top:12px" onclick="pdRegister()">Registrar impresión</button>
     </section>
    </div>
   </div>
@@ -570,36 +564,26 @@ function pdTotals(){
 function pdUpd(){
   const el=$('#psum');if(!el)return;
   const t=pdTotals();edCells('pd');
-  const lines=Object.entries(t.agg).map(([id,g])=>{
-    const f=fil(id),after=num(f.gramos)-g;
-    let ch=after<0?chip('out','SIN STOCK SUFICIENTE'):(num(f.minimo)>0&&after<=num(f.minimo)*1000)?chip('low','QUEDARÁ BAJO'):'';
-    return`<div class="sumrow"><span>${esc(fName(f))}</span><b>${n0(f.gramos)} → <span class="${after<0?'neg':''}">${n0(after)} g</span> ${ch}</b></div>`;
-  }).join('');
   el.innerHTML=`<div class="sumrow"><span>Vas a imprimir</span><b>${n0(t.T)} pieza(s)</b></div>
    <div class="sumrow"><span>Piezas buenas</span><b>${n0(t.T)} − ${n0(num(PD.fallos))} fallos = ${n0(t.buenas)}</b></div>
-   <div class="sumrow"><span>Filamento total a restar</span><b>${n1(t.g)} g</b></div>
+   <div class="sumrow"><span>Filamento gastado</span><b>${n1(t.g)} g</b></div>
    <div class="sumrow"><span>Coste del plástico (sin merma)</span><b>${eur(t.cost)}</b></div>
    <div class="sumrow"><span>Plástico por pieza buena</span><b>${t.buenas?eur3(t.cost/t.buenas):"–"}</b></div>
    ${num(PD.horas)?`<div class="sumrow"><span>Tiempo total</span><b>${n1(num(PD.horas))} h</b></div>`:''}
-   <h3 style="margin:12px 0 4px">Stock de filamento</h3>${lines||'<p class="hint">Elige filamentos y gramos.</p>'}`;
+   <p class="hint" style="margin-top:10px">El stock de filamento no cambia al registrar.</p>`;
 }
 function pdRegister(){
   const t=pdTotals();
-  if(!t.rows.length||t.T<=0){toast('Elige al menos un filamento, sus gramos y cuántas piezas imprimes.');return}
-  const short=Object.entries(t.agg).filter(([id,g])=>g>num(fil(id).gramos));
-  const go_=()=>{
-    Object.entries(t.agg).forEach(([id,g])=>{const f=fil(id);f.gramos=Math.round((num(f.gramos)-g)*10)/10});
-    t.rows.forEach(r=>{if(r.key)S.meta.slotMap[r.key]=r.fid});
-    S.impresiones.push({id:uid('i'),fecha:PD.fecha||today(),productoId:PD.productoId||null,etiqueta:PD.etiqueta||'',tandas:1,piezas:num(PD.piezas),fallos:num(PD.fallos),buenas:t.buenas,horas:num(PD.horas)||0,nota:PD.nota,costePlastico:t.cost,consumo:Object.entries(t.agg).map(([fid,g])=>({fid,g:Math.round(g*10)/10}))});
-    save();const fecha=PD.fecha;PD=newDraft();PD.fecha=fecha;toast('✔ Impresión registrada y filamento restado');render();
-  };
-  if(short.length)ask('Stock insuficiente',`<p>No hay gramos suficientes de:</p><ul>${short.map(([id,g])=>`<li>${esc(fName(fil(id)))}: hay ${n0(fil(id).gramos)} g y se restan ${n0(g)} g</li>`).join('')}</ul><p>Si continúas, el stock quedará en negativo. Revisa el recuento del rollo.</p>`,go_,'Registrar igualmente');
-  else go_();
+  if(t.T<=0){toast('Pon cuántas piezas imprimes.');return}
+  if(!PD.productoId&&!PD.etiqueta){toast('Elige un producto o ponle una etiqueta.');return}
+  t.rows.forEach(r=>{if(r.key)S.meta.slotMap[r.key]=r.fid});
+  S.impresiones.push({id:uid('i'),fecha:PD.fecha||today(),productoId:PD.productoId||null,etiqueta:PD.etiqueta||'',tandas:1,piezas:num(PD.piezas),fallos:num(PD.fallos),buenas:t.buenas,horas:num(PD.horas)||0,nota:PD.nota,costePlastico:t.cost,sinStock:true,consumo:Object.entries(t.agg).map(([fid,g])=>({fid,g:Math.round(g*10)/10}))});
+  save();const fecha=PD.fecha;PD=newDraft();PD.fecha=fecha;toast('✔ Impresión registrada');render();
 }
 function pdUndo(id){
   const i=S.impresiones.find(x=>x.id===id);if(!i)return;
-  ask('Deshacer impresión',`<p>Se borrará esta impresión (${fdate(i.fecha)} · ${esc(impName(i))}) y se devolverán al stock los gramos restados.</p>`,()=>{
-    const sn=snapU();i.consumo.forEach(c=>{const f=fil(c.fid);if(f)f.gramos=Math.round((num(f.gramos)+num(c.g))*10)/10});
+  ask('Deshacer impresión',`<p>Se borrará esta impresión (${fdate(i.fecha)} · ${esc(impName(i))}) ${i.sinStock?'.':' y se devolverán al stock los gramos restados.'}</p>`,()=>{
+    const sn=snapU();if(!i.sinStock)i.consumo.forEach(c=>{const f=fil(c.fid);if(f)f.gramos=Math.round((num(f.gramos)+num(c.g))*10)/10});
     S.impresiones=S.impresiones.filter(x=>x.id!==id);save();toastU('Impresión deshecha.',sn);render();
   },'Deshacer');
 }
@@ -836,7 +820,7 @@ function vFilamento(){
       <td style="white-space:nowrap"><button class="ico" onclick="openFil('${f.id}')">Editar</button> <button class="ico" title="Añadir un rollo nuevo (+1000 g)" onclick="filPlus('${f.id}')">+1 rollo</button></td></tr>`});
   });
   const sortSel=`<select onchange="fSortSet(this.value)" style="width:100%" aria-label="Ordenar"><option value="">Orden: original</option>${Object.entries(FCOLS).map(([k,[n,ty]])=>ty==='n'?`<option value="${k}:1" ${FSORT.k===k&&FSORT.d===1?'selected':''}>${n}: de más a menos</option><option value="${k}:2" ${FSORT.k===k&&FSORT.d===2?'selected':''}>${n}: de menos a más</option>`:`<option value="${k}:1" ${FSORT.k===k&&FSORT.d===1?'selected':''}>${n}: A → Z</option><option value="${k}:2" ${FSORT.k===k&&FSORT.d===2?'selected':''}>${n}: Z → A</option>`).join('')}</select>`;
-  return`<h2>Filamento</h2><p class="sub">El stock se guarda en <b>gramos</b>. Cada impresión registrada en Imprimir resta de aquí. Cuando compres filamento, pulsa "Registrar compra": suma los rollos al stock y guarda el historial. "+1 rollo" es el atajo para sumar uno solo (1.000 g). Todos tus rollos actuales se han convertido a 1.000 g cada uno; si alguno está empezado, ajústalo con Editar.</p>
+  return`<h2>Filamento</h2><p class="sub">El stock se guarda en <b>gramos</b>. Lo gestionas tú a mano: las impresiones no lo cambian. Cuando compres filamento, pulsa "Registrar compra": suma los rollos al stock y guarda el historial. "+1 rollo" es el atajo para sumar uno solo (1.000 g). Todos tus rollos actuales se han convertido a 1.000 g cada uno; si alguno está empezado, ajústalo con Editar.</p>
   <div class="bar"><button class="btn blue" onclick="openCompra()">🛒 Registrar compra</button><button class="btn blue" onclick="ocrScan()" title="Haz una foto a la etiqueta de la caja Bambu Lab y añade el rollo">📷 Leer etiqueta Bambu</button><input type="file" id="ocrf" accept="image/*" capture="environment" style="display:none" onchange="ocrFile(this)"><button class="btn ghost" onclick="openLista()">🧾 Lista de compra${S.lista.length?' ('+S.lista.length+')':''}</button><button class="btn ghost" onclick="openFil('')">+ Nuevo filamento</button><button class="btn ${FSM?'':'ghost'}" onclick="fselMode()">${FSM?'✕ Salir de selección':'☑ Seleccionar'}</button>
    <input type="search" placeholder="Buscar color, referencia, marca…" oninput="fSearch(this.value)" style="width:${mob?'100%':'230px'}">
    <select onchange="FMARCA=this.value;render()" style="width:${mob?'48%':'auto'}" aria-label="Marca"><option value="">Marca: todas</option>${marcaList().map(m=>`<option ${FMARCA===m?'selected':''}>${esc(m)}</option>`).join('')}<option value="__none" ${FMARCA==='__none'?'selected':''}>Sin marca</option></select>
@@ -1169,8 +1153,8 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.25';
-const APP_NOTAS='v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_VERSION='1.26';
+const APP_NOTAS='v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
