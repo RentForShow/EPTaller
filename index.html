@@ -655,13 +655,13 @@ function vProductos(){
   const tot=k=>rows.reduce((a,r)=>a+(r.s[k]||0),0);
   const ec={'En stock':'ok','Agotado':'low','REVISAR STOCK':'out','Sin producir':'neu'};
   const head=`<h2>Productos</h2><p class="sub">Cada producto lleva su ficha interna (filamentos, tiempos, coste y precio). Las impresiones registradas suman a Fabricados, y los pedidos Enviados o Cobrados suman a Vendidos.</p>
-  <div class="bar"><button class="btn blue" onclick="openProd('')">+ Nuevo producto</button><button class="btn ghost" onclick="openProd('','Pieza')">+ Nueva pieza</button><button class="btn ghost" onclick="openProd('','Kit')">+ Nuevo pack de piezas</button></div>`;
+  <div class="bar"><button class="btn blue" onclick="openProd('')">+ Nueva pieza</button><button class="btn ghost" onclick="openProd('','Pieza')">+ Nueva parte</button><button class="btn ghost" onclick="openProd('','Kit')">+ Nuevo kit</button><button class="btn ghost" onclick="openProd('','Pack')">+ Nuevo pack oferta</button></div>`;
   const grupos=GRUPOS.slice();rows.forEach(r=>{const g=grupoDe(r.p);if(g&&!grupos.includes(g))grupos.push(g)});if(rows.some(r=>!grupoDe(r.p)))grupos.push('');
   const mob=isMob(),cardF=({p,s})=>{const pk=p.tipo==='Pack',kt=p.tipo==='Kit',b=prod(p.base);
-    return`<div class="lcard ${pk||kt?'pk':''}"><div class="lr"><b>${esc(p.nombre)}</b>${pk?chip('neu','PACK'):chip(ec[s.estado],s.estado)}</div>
-    ${pk?`<div class="hint">Pack ×${n0(p.uds)} de ${b?esc(b.nombre):'?'}</div>`:''}${kt?`<div class="hint">Pack de piezas: ${recetaTxt(p)}</div><div class="kv"><span>Se pueden montar <b>${n0(s.mont)}</b></span>${s.lim?`<span>Limita: <b>${esc(s.lim)}</b></span>`:''}</div>`:''}
+    return`<div class="lcard ${pk||kt?'pk':''}"><div class="lr"><b>${esc(p.nombre)}</b>${pk?chip('neu','OFERTA'):chip(ec[s.estado],s.estado)}</div>
+    ${pk?`<div class="hint">Pack oferta ×${n0(p.uds)} de ${b?esc(b.nombre):'?'}</div>`:''}${kt?`<div class="hint">Kit: ${recetaTxt(p)}</div><div class="kv"><span>Se pueden montar <b>${n0(s.mont)}</b></span>${s.lim?`<span>Limita: <b>${esc(s.lim)}</b></span>`:''}</div>`:''}
     <div class="kv">${pk||kt?'':`<span>Stock <b class="${s.st<0?'neg':''}">${n0(s.st)}</b></span><span>Fabr. <b>${n0(s.mk)}</b></span>`}<span>Vend. <b>${n0(s.v)}</b></span><span>Precio <b>${eur(p.precio)}</b></span><span>Coste <b>${eur(s.cu)}</b></span>${pk?'':`<span>Benef. <b class="${s.ben<0?'neg':''}">${eur(s.ben)}</b></span>`}</div>
-    <div class="lr"><span class="hint">${num(p.precio)>0?'Margen '+pct((num(p.precio)-s.cu)/num(p.precio)):''}</span><button class="ico" onclick="openProd('${p.id}')">Editar</button></div></div>`},rowF=({p,s})=>{const pk=p.tipo==='Pack',kt=p.tipo==='Kit',b=prod(p.base);return`<tr class="${pk||kt?'pack':''}"><td class="l">${esc(p.nombre)}${pk?`<br><span class="hint">Pack ×${n0(p.uds)} de ${b?esc(b.nombre):'?'}</span>`:''}${kt?`<br><span class="hint">${recetaTxt(p)}${s.lim?' · limita: '+esc(s.lim):''}</span>`:''}</td>
+    <div class="lr"><span class="hint">${num(p.precio)>0?'Margen '+pct((num(p.precio)-s.cu)/num(p.precio)):''}</span><button class="ico" onclick="openProd('${p.id}')">Editar</button></div></div>`},rowF=({p,s})=>{const pk=p.tipo==='Pack',kt=p.tipo==='Kit',b=prod(p.base);return`<tr class="${pk||kt?'pack':''}"><td class="l">${esc(p.nombre)}${pk?`<br><span class="hint">Pack oferta ×${n0(p.uds)} de ${b?esc(b.nombre):'?'}</span>`:''}${kt?`<br><span class="hint">${recetaTxt(p)}${s.lim?' · limita: '+esc(s.lim):''}</span>`:''}</td>
    <td>${pk||kt?'–':n0(s.mk)}</td><td>${n0(s.v)}</td><td>${pk||kt?'–':n0(p.regalados)}</td><td class="${s.st<0?'neg':''}">${pk?'–':kt?n0(s.mont)+' <span class="hint">montables</span>':n0(s.st)}</td>
    <td>${pk?'–':chip(ec[s.estado],s.estado)}</td><td>${eur(s.cu)}</td><td>${eur(p.precio)}</td><td>${num(p.precio)>0?pct((num(p.precio)-s.cu)/num(p.precio)):'–'}</td>
    <td class="r ${s.ben<0?'neg':''}">${pk?'<span class="hint">incl. en base</span>':eur(s.ben)}</td><td><button class="ico" onclick="openProd('${p.id}')">Editar</button></td></tr>`};
@@ -684,12 +684,12 @@ function openProd(id,tipo0){
   edInit('pf',JSON.parse(JSON.stringify(f.fils||[])).map(x=>({fid:x.fid,g:x.g,hint:'',sw:''})),'ficha',prodPreview);
   const bases=S.productos.filter(q=>q.tipo!=='Pack'&&q.tipo!=='Kit'&&q.id!==id);
   KR={rows:JSON.parse(JSON.stringify(p.comp||[])),sw:Object.assign({de:'',a:'',precio:''},p.swap||{})};
-  modal(id?'Editar producto':'Nuevo producto',`<form id="mform" onsubmit="return false" oninput="prodPreview()">
+  modal(id?'Editar':'Nuevo',`<form id="mform" onsubmit="return false" oninput="prodPreview()">
    <div class="fg">
     <label class="w2">Nombre<input name="nombre" value="${esc(p.nombre||'')}"></label>
-    <label>Tipo<select name="tipo" onchange="prodTipo()">${opts([['Producto','Producto'],['Pieza','Pieza (se usa dentro de packs)'],['Kit','Pack de piezas (receta)'],['Pack','Pack ×N de un producto (antiguo)']],p.tipo)}</select></label>
+    <label>Tipo<select name="tipo" onchange="prodTipo()">${opts([['Producto','Pieza (se vende sola)'],['Pieza','Parte (va dentro de un kit)'],['Kit','Kit (se monta con partes)'],['Pack','Pack oferta (×N de una pieza)']],p.tipo)}</select></label>
     <label>Grupo<select name="grupo">${opts([['','— sin grupo —'],...GRUPOS.map(g=>[g,g])],p.grupo||'')}</select></label>
-    <label class="po">Pack de (producto base)<select name="base">${opts([['','— elige —'],...bases.map(b=>[b.id,b.nombre])],p.base)}</select></label>
+    <label class="po">Pack oferta de (pieza base)<select name="base">${opts([['','— elige —'],...bases.map(b=>[b.id,b.nombre])],p.base)}</select></label>
     <label class="po">Unidades por pack<input name="uds" type="number" step="1" value="${esc(p.uds||'')}"></label>
     <label>Precio de venta (€)<input name="precio" type="number" step="any" value="${esc(p.precio)}"></label>
     <label class="np">Coste manual €/ud (vacío = calculado)<input name="costeManual" type="number" step="any" value="${p.costeManual==null?'':esc(p.costeManual)}"></label>
@@ -698,7 +698,7 @@ function openProd(id,tipo0){
     <label class="np">Regalados<input name="regalados" type="number" step="1" value="${esc(p.regalados)}"></label>
     <label class="np">Coste extra (€)<input name="extra" type="number" step="any" value="${esc(p.extra)}"></label>
    </div>
-   <div class="ko" style="margin-top:14px"><h3>Receta del pack</h3><div id="kr"></div></div>
+   <div class="ko" style="margin-top:14px"><h3>Partes del kit</h3><div id="kr"></div></div>
    <div class="np"><h3 style="margin-top:18px">Ficha interna de impresión</h3>
     <div class="fg">
      <label>Horas por pieza<input name="horas" type="number" step="any" value="${esc(f.horas||'')}"></label>
@@ -726,12 +726,12 @@ let KR={rows:[],sw:{de:'',a:'',precio:''}};
 function krRender(){const el=document.getElementById('kr');if(!el)return;
   const piezas=S.productos.filter(q=>q.tipo!=='Pack'&&q.tipo!=='Kit'),opt=(sel,list)=>`<option value="">— elige —</option>`+list.map(q=>`<option value="${q.id}" ${q.id===sel?'selected':''}>${esc(q.nombre)}</option>`).join('');
   el.innerHTML=KR.rows.map((r,i)=>`<div class="lr" style="gap:6px;margin-bottom:6px"><input type="number" min="1" step="1" value="${esc(r.cant)}" style="width:64px" aria-label="Cantidad" onchange="KR.rows[${i}].cant=this.value;prodPreview()"><span>×</span><select style="flex:1" onchange="KR.rows[${i}].id=this.value;krRender();prodPreview()">${opt(r.id,piezas)}</select><button type="button" class="ico" aria-label="Quitar" onclick="KR.rows.splice(${i},1);krRender();prodPreview()">✕</button></div>`).join('')
-   +`<button type="button" class="btn ghost" onclick="KR.rows.push({id:'',cant:1});krRender()">+ Añadir pieza</button>
+   +`<button type="button" class="btn ghost" onclick="KR.rows.push({id:'',cant:1});krRender()">+ Añadir parte</button>
    <h3 style="margin:14px 0 6px">Cambio opcional (se elige en el pedido)</h3>
-   <div class="fg"><label>Cambiar esta pieza<select onchange="KR.sw.de=this.value;prodPreview()">${opt(KR.sw.de,KR.rows.map(r=>prod(r.id)).filter(Boolean))}</select></label>
+   <div class="fg"><label>Cambiar esta parte<select onchange="KR.sw.de=this.value;prodPreview()">${opt(KR.sw.de,KR.rows.map(r=>prod(r.id)).filter(Boolean))}</select></label>
    <label>por esta<select onchange="KR.sw.a=this.value;prodPreview()">${opt(KR.sw.a,piezas)}</select></label>
    <label>Precio extra (€)<input type="number" step="0.01" value="${esc(KR.sw.precio)}" onchange="KR.sw.precio=this.value;prodPreview()"></label></div>
-   <p class="hint">Si no hay cambio opcional, deja «Cambiar esta pieza» sin elegir.</p>`}
+   <p class="hint">Si no hay cambio opcional, deja «Cambiar esta parte» sin elegir.</p>`}
 function readProd(old){
   const fils=ED.pf.rows.filter(r=>r.fid||num(r.g)).map(r=>({fid:r.fid,g:num(r.g)}));
   return Object.assign({},old||{},{
@@ -745,9 +745,9 @@ function readProd(old){
 function prodPreview(){
   const el=$('#pprev');if(!el)return;
   const t=readProd(null);
-  if(t.tipo==='Kit'){const cu=kitCost(t,false);let h=`Coste del pack: <b>${eur3(cu)}</b> · Margen con tu precio: <b>${t.precio>0?pct((t.precio-cu)/t.precio):'–'}</b>`;
+  if(t.tipo==='Kit'){const cu=kitCost(t,false);let h=`Coste del kit: <b>${eur3(cu)}</b> · Margen con tu precio: <b>${t.precio>0?pct((t.precio-cu)/t.precio):'–'}</b>`;
     if(t.swap){const cx=kitCost(t,true),px=t.precio+num(t.swap.precio);h+=`<br>Con el cambio: coste <b>${eur3(cx)}</b> · precio ${eur(px)} · margen <b>${px>0?pct((px-cx)/px):'–'}</b>`}el.innerHTML=h;return}
-  if(t.tipo==='Pack'){const b=prod(t.base),cu=costeUsado(t);el.innerHTML=`Coste del pack: <b>${eur(cu)}</b>${b?` (${n0(t.uds)} × ${eur(costeUsado(b))})`:''} · Margen: <b>${t.precio>0?pct((t.precio-cu)/t.precio):'–'}</b>`;return}
+  if(t.tipo==='Pack'){const b=prod(t.base),cu=costeUsado(t);el.innerHTML=`Coste del kit: <b>${eur(cu)}</b>${b?` (${n0(t.uds)} × ${eur(costeUsado(b))})`:''} · Margen: <b>${t.precio>0?pct((t.precio-cu)/t.precio):'–'}</b>`;return}
   const cc=costeCalc(t),cu=costeUsado(t),ct=costeTotal(t),sg=sugerido(ct);
   el.innerHTML=`Coste calculado: <b>${cc==null?'– (faltan filamentos u horas)':eur3(cc)}</b> · Coste usado: <b>${eur3(cu)}</b> ${t.costeManual!==null?'(manual)':'(calculado)'} · Con embalaje: <b>${eur3(ct)}</b><br>Precio sugerido (margen ${pct(AJ().margen)}): <b>${sg?eur(sg):'–'}</b> · Margen con tu precio: <b>${t.precio>0?pct((t.precio-cu)/t.precio):'–'}</b>`;
 }
@@ -755,8 +755,8 @@ function saveProd(id){
   const old=id?prod(id):{id:uid('p')};const n=readProd(old);
   if(!n.nombre){toast('Pon un nombre al producto');return}
   if(S.productos.some(q=>q.id!==n.id&&q.nombre.toLowerCase()===n.nombre.toLowerCase())){toast('Ya existe un producto con ese nombre');return}
-  if(n.tipo==='Pack'&&!n.base){toast('Elige el producto base del pack');return}
-  if(n.tipo==='Kit'&&!n.comp.length){toast('Añade al menos una pieza a la receta');return}
+  if(n.tipo==='Pack'&&!n.base){toast('Elige la pieza base del pack oferta');return}
+  if(n.tipo==='Kit'&&!n.comp.length){toast('Añade al menos una parte al kit');return}
   if(id)Object.assign(old,n);else S.productos.push(n);
   save();closeModal();toast('Producto guardado');render();
 }
@@ -1202,8 +1202,8 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.28';
-const APP_NOTAS='v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_VERSION='1.29';
+const APP_NOTAS='v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
