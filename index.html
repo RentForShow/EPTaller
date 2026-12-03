@@ -297,6 +297,9 @@ html[data-theme=dark] .mband{padding:12px 4px 6px}
 .band .gn,.mband .gn{color:var(--grey);font-weight:400;opacity:1;font-size:13px}
 .band .cv,.mband .cv{color:var(--grey);font-size:11px;width:1.2em}
 html[data-theme=dark] tr.tot td{background:transparent;border-top:1px solid #3d3d4b;color:#ececf2}
+.mband.dropa{box-shadow:0 3px 0 var(--yellow)}
+tr.band.dropa td{box-shadow:inset 0 -3px 0 var(--yellow)}
+td.l .drg{margin-right:4px;padding:2px 6px 2px 0;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -756,14 +759,15 @@ function vProductos(){
     const inf=it.length?`<span class="gn">(${it.length}) · ${n0(st)} en stock · beneficio ${eur(be)}</span>`:`<span class="gn">(vacío)</span>`;
     const bi=`<span class="cv" aria-hidden="true">${co?'▸':'▾'}</span> ${esc(nm)} ${inf}`,ba=`data-pband="${esc(g)}" data-pg="${esc(g)}" role="button" tabindex="0" aria-expanded="${!co}" onclick="pGrp(this.dataset.pband)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pGrp(this.dataset.pband)}"`;
     return mob?`<div class="mband" ${ba}>${bi}</div>`:`<tr class="band" ${ba}><td colspan="11">${bi}</td></tr>`};
-  const tag=(h,g,p)=>h.replace(/^(<tr|<div)/,`$1 data-pg="${esc(g)}" data-txt="${esc(String(p.nombre||'').toLowerCase())}"`).replace(/class="(.*?)"/,(m,c)=>`class="${c}${PCOLL.has(g)?' gcol':''}"`);
+  const hd=p=>`<span class="drg" tabindex="0" role="button" data-id="${p.id}" aria-label="Mover ${esc(p.nombre)}: arrastra, o usa las flechas arriba y abajo" onpointerdown="prStart(event,'${p.id}')" onkeydown="prKey(event,'${p.id}')">⠿</span>`;
+  const tag=(h,g,p)=>h.replace('<td class="l">','<td class="l">'+hd(p)).replace('<div class="lr"><b>','<div class="lr"><b>'+hd(p)).replace(/^(<tr|<div)/,`$1 data-id="${p.id}" data-pg="${esc(g)}" data-txt="${esc(String(p.nombre||'').toLowerCase())}"`).replace(/class="(.*?)"/,(m,c)=>`class="${c}${PCOLL.has(g)?' gcol':''}"`);
   const bar2=`<div class="bar"><input placeholder="Buscar producto" oninput="pgBuscar(this.value)" aria-label="Buscar producto" style="max-width:220px"><button class="btn ghost" onclick="pgAll(1)">Desplegar todo</button><button class="btn ghost" onclick="pgAll(0)">Plegar todo</button></div>`;
   const body=grupos.map(g=>{const it=rows.filter(r=>grupoDe(r.p)===g);return bandOf(g,it)+it.map(r=>tag(mob?cardF(r):rowF(r),g,r.p)).join('')}).join('');
   if(mob)return head+bar2+`<div id="pgw">`+body+`</div>`+`<div class="lcard tot"><div class="lr"><b>TOTAL beneficio</b><b>${eur(tot('ben'))}</b></div></div><p class="legend">Estados: ● En stock · ▲ Agotado · ✖ REVISAR STOCK (stock negativo) · ○ Sin producir.</p>`;
   return head+bar2+`<div class="tw"><table id="pgw"><tr><th class="l">Producto</th><th>Fabricados</th><th>Vendidos</th><th>Regalados</th><th>Stock</th><th>Estado</th><th>Coste (€/ud)</th><th>Precio</th><th>Margen</th><th>Beneficio total</th><th></th></tr>
   ${body}
   <tr class="tot"><td class="l">TOTAL</td><td>${n0(rows.reduce((a,r)=>a+(r.s.mk||0),0))}</td><td>${n0(rows.reduce((a,r)=>a+(r.p.tipo==='Pack'?0:r.s.v),0))}</td><td>${n0(rows.reduce((a,r)=>a+num(r.p.regalados),0))}</td><td>${n0(rows.reduce((a,r)=>a+(r.s.st||0),0))}</td><td colspan="4"></td><td class="r">${eur(tot('ben'))}</td><td></td></tr></table></div>
-  <p class="legend">Estados: ● En stock · ▲ Agotado · ✖ REVISAR STOCK (stock negativo) · ○ Sin producir.</p>`;
+  <p class="legend">Estados: ● En stock · ▲ Agotado · ✖ REVISAR STOCK (stock negativo) · ○ Sin producir. Arrastra ⠿ para ordenar o pasar un producto a otro grupo (o usa ↑ ↓ con el foco en él).</p>`;
 }
 function openProd(id,tipo0){
   const p=id?prod(id):{tipo:tipo0||'Producto',base:'',uds:0,fabAnt:0,vendAnt:0,regalados:0,precio:0,extra:0,costeManual:null,ficha:{}};
@@ -1006,6 +1010,46 @@ function fdKey(e,id){
   while(n&&!(n.dataset&&n.dataset.id))n=up?n.previousElementSibling:n.nextElementSibling;
   if(!n||n.dataset.mat!==row.dataset.mat)return;
   fMove(id,n.dataset.id,!up);const h=document.querySelector('.drg[data-id="'+id+'"]');if(h)h.focus();
+}
+
+/* ---------- ARRASTRAR PRODUCTOS (ordenar y cambiar de grupo) ---------- */
+let PRD=null;
+const pdSel='tr[data-id],.lcard[data-id],tr[data-pband],.mband[data-pband]';
+function prStart(e,id){
+  if(e.button>0)return;e.preventDefault();
+  const row=e.currentTarget.closest('tr[data-id],.lcard[data-id]');if(!row)return;
+  PRD={id,row,t:null,after:false,y:e.clientY,band:null};row.classList.add('dragging');
+  document.addEventListener('pointermove',prMove);document.addEventListener('pointerup',prEnd);document.addEventListener('pointercancel',prCancel);prScroll();
+}
+function prClear(){document.querySelectorAll('.dropb,.dropa').forEach(x=>x.classList.remove('dropb','dropa'))}
+function prMove(e){
+  if(!PRD)return;PRD.y=e.clientY;prClear();PRD.t=null;PRD.band=null;
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest(pdSel);if(!t)return;
+  const me=prod(PRD.id);
+  if(t.dataset.pband!==undefined){if(me&&me.tipo==='Pack'&&t.dataset.pband!==grupoDe(me))return;PRD.band=t.dataset.pband;t.classList.add('dropa');return}
+  if(t.dataset.id===PRD.id)return;
+  const o=prod(t.dataset.id);if(me&&me.tipo==='Pack'&&o&&grupoDe(o)!==grupoDe(me))return;
+  const r=t.getBoundingClientRect();PRD.t=t.dataset.id;PRD.after=e.clientY>r.top+r.height/2;t.classList.add(PRD.after?'dropa':'dropb');
+}
+function prScroll(){if(!PRD)return;const y=PRD.y,h=innerHeight;if(y<70)scrollBy(0,-14);else if(y>h-70)scrollBy(0,14);requestAnimationFrame(prScroll)}
+function prStop(){document.removeEventListener('pointermove',prMove);document.removeEventListener('pointerup',prEnd);document.removeEventListener('pointercancel',prCancel);prClear();if(PRD)PRD.row.classList.remove('dragging')}
+function prCancel(){prStop();PRD=null}
+function prEnd(){const d=PRD;prStop();PRD=null;if(!d)return;if(d.t)pMove(d.id,d.t,d.after);else if(d.band!==null)pToBand(d.id,d.band)}
+function pMove(id,tid,after){
+  const arr=S.productos,i=arr.findIndex(x=>x.id===id),tg=prod(tid);if(i<0||!tg)return;
+  const g=grupoDe(tg),[it]=arr.splice(i,1);let j=arr.findIndex(x=>x.id===tid);if(j<0){arr.splice(i,0,it);return}
+  if(after)j++;arr.splice(j,0,it);if(it.tipo!=='Pack')it.grupo=g;save();render();
+}
+function pToBand(id,g){
+  const arr=S.productos,i=arr.findIndex(x=>x.id===id);if(i<0)return;const[it]=arr.splice(i,1);
+  let j=arr.findIndex(x=>grupoDe(x)===g);if(j<0)j=arr.length;arr.splice(j,0,it);if(it.tipo!=='Pack')it.grupo=g;save();render();
+}
+function prKey(e,id){
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();
+  const row=e.currentTarget.closest('tr[data-id],.lcard[data-id]'),up=e.key==='ArrowUp';let n=up?row.previousElementSibling:row.nextElementSibling;
+  while(n&&!(n.dataset&&n.dataset.id))n=up?n.previousElementSibling:n.nextElementSibling;
+  if(!n)return;const me=prod(id),o=prod(n.dataset.id);if(me&&me.tipo==='Pack'&&o&&grupoDe(o)!==grupoDe(me))return;
+  pMove(id,n.dataset.id,!up);const h=document.querySelector('.drg[data-id="'+id+'"]');if(h)h.focus();
 }
 /* ---------- LECTOR DE ETIQUETA BAMBU (OCR en el navegador) ---------- */
 let TESS_P=null,OCRTOK=0,OCRLOG='';
@@ -1295,8 +1339,8 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.34';
-const APP_NOTAS='v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_VERSION='1.35';
+const APP_NOTAS='v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
