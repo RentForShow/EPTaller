@@ -300,6 +300,9 @@ html[data-theme=dark] tr.tot td{background:transparent;border-top:1px solid #3d3
 .mband.dropa{box-shadow:0 3px 0 var(--yellow)}
 tr.band.dropa td{box-shadow:inset 0 -3px 0 var(--yellow)}
 td.l .drg{margin-right:4px;padding:2px 6px 2px 0;vertical-align:middle}
+.hhq{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.hhb{height:28px;padding:0 7px;font-size:12px;white-space:nowrap}
+.hint.hh-err{color:var(--red)}
+label>#pdh-hint,label>#fh-hint{display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -353,7 +356,7 @@ let memOnly=false;
 function fix(d){
   d.ajustes=Object.assign({},SEED.ajustes,d.ajustes);
   d.embalaje=Object.assign({},SEED.embalaje,d.embalaje);
-  ['filamentos','productos','pedidos','gastos','impresiones','compras','lista'].forEach(k=>{d[k]=d[k]||[]});
+  ['filamentos','productos','pedidos','gastos','impresiones','compras','lista','almacen'].forEach(k=>{d[k]=d[k]||[]});
   d.pedidos.forEach(o=>{if(!Array.isArray(o.lineas)){const pr=d.productos.find(x=>x.id===o.producto);o.lineas=o.producto?[{producto:o.producto,cant:num(o.cant)||1,precio:pr?num(pr.precio):0,desc:num(o.desc)}]:[];delete o.producto;delete o.cant;delete o.desc}});
   d.productos.forEach(p=>{if(p.grupo==null){const n=String(p.nombre||'').toLowerCase();p.grupo=/im[aá]n/.test(n)?'Imanes':/pasacable|^ps_/.test(n)?'Pasacables':/soporte/.test(n)?'Soportes':/truss|^tr_|lanyard|\bbase\b|\btapa\b|tramo/.test(n)?'Truss':''}});
   d.filamentos.forEach(f=>{if(!Array.isArray(f.etiquetas))f.etiquetas=f.tipo?[f.tipo]:[]});
@@ -404,7 +407,7 @@ function costeCalc(p){
   const f=p.ficha;if(!f||!num(f.piezas))return null;
   const plast=num(f.plasticoManual)>0?num(f.plasticoManual):(f.fils||[]).reduce((a,x)=>a+num(x.g)*pG(fil(x.fid)),0);
   const h=num(f.horas),per=num(AJ().impresora)/Math.max(1,num(AJ().vida));
-  return (plast+h*num(AJ().elec)+h*per+num(f.extras))/num(f.piezas);
+  return (plast+h*num(AJ().elec)+h*per+num(f.extras))/num(f.piezas)+almCoste(p);
 }
 function costeUsado(p){
   if(p.tipo==='Pack'){const b=prod(p.base);return b?costeUsado(b)*num(p.uds):0}
@@ -446,7 +449,7 @@ function toastU(t,snap){const e=$('#toast');e.textContent=t+' ';const b=document
 function undoNow(){if(!UNDO||UNDO.n!==SAVEN){toast('Ya no se puede deshacer');return}const sn=UNDO.snap;UNDO=null;S=fix(JSON.parse(sn));freezeOrders();save();toast('Hecho: se ha deshecho');render()}
 const snapU=()=>JSON.stringify(S);
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
-const NAV=[['filamento','Filamento'],['productos','Productos'],['pedidos','Pedidos'],['panel','Panel'],['imprimir','Imprimir'],['gastos','Gastos'],['notas','Notas'],['ajustes','Ajustes']];
+const NAV=[['filamento','Filamento'],['productos','Productos'],['almacen','Almacén'],['pedidos','Pedidos'],['panel','Panel'],['imprimir','Imprimir'],['gastos','Gastos'],['notas','Notas'],['ajustes','Ajustes']];
 function themePref(){try{return localStorage.getItem('ept_tema')||'oscuro'}catch(e){return'oscuro'}}
 function applyTheme(){
   const p=themePref(),dark=p==='oscuro'||(p==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
@@ -462,11 +465,11 @@ const BNAV=[['filamento','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M
 function go(k){if(location.hash.slice(1)===k){TAB=k;render()}else location.hash=k}
 window.addEventListener('hashchange',()=>{if(syFromHash())return;TAB=location.hash.slice(1)||'filamento';render();window.scrollTo(0,0)});
 function render(){
-  const VIEWS={mas:vMas,panel:vPanel,imprimir:vImprimir,productos:vProductos,pedidos:vPedidos,filamento:vFilamento,gastos:vGastos,notas:vNotas,ajustes:vAjustes};
+  const VIEWS={almacen:vAlmacen,mas:vMas,panel:vPanel,imprimir:vImprimir,productos:vProductos,pedidos:vPedidos,filamento:vFilamento,gastos:vGastos,notas:vNotas,ajustes:vAjustes};
   if(!VIEWS[TAB])TAB='filamento';
   if(TAB!=='filamento'&&FSM){FSM=false;FSEL.clear()}
   $('#nav').innerHTML=NAV.map(([k,l])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
-  const bt=['panel','gastos','notas','ajustes'].includes(TAB)?'mas':TAB;
+  const bt=['panel','gastos','notas','ajustes','almacen'].includes(TAB)?'mas':TAB;
   $('#bnav').innerHTML=BNAV.map(([k,i,l])=>`<button class="${k===bt?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('');
   $('#view').innerHTML=VIEWS[TAB]();
   const b=S.meta.lastBackup,days=b?(Date.now()-new Date(b).getTime())/864e5:999;
@@ -480,6 +483,7 @@ let MOD=null;
 function modal(title,body,onSave,opts){
   opts=opts||{};MOD=onSave;
   $('#modal-root').innerHTML=`<div class="ov" onmousedown="if(event.target===this)closeModal()"><div class="mod"><div class="mh"><b>${title}</b><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><div class="mb">${body}</div><div class="mf">${opts.extra||''}<span class="sp"></span><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn ${opts.cls||'blue'}" onclick="MOD&&MOD()">${opts.saveText||'Guardar'}</button></div></div></div>`;
+  setTimeout(()=>{const e=document.querySelector('#modal-root [autofocus]');if(e){e.focus();if(e.setSelectionRange&&e.type!=='number'){try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}},40);
 }
 function closeModal(){$('#modal-root').innerHTML='';MOD=null}
 function ask(title,html,okFn,okText){modal(esc(title),html,()=>{closeModal();okFn()},{saveText:okText||'Aceptar',cls:'blue'})}
@@ -625,7 +629,7 @@ function vImprimir(){
       <label>Fecha<input type="date" value="${esc(PD.fecha)}" oninput="PD.fecha=this.value"></label>
       <label>Piezas a imprimir<input type="number" min="0" step="1" inputmode="numeric" value="${esc(PD.piezas)}" oninput="PD.piezas=this.value;pdHoras();pdUpd()"></label>
       <label>Fallos (piezas)<input type="number" min="0" step="1" inputmode="numeric" value="${esc(PD.fallos)}" oninput="PD.fallos=this.value;pdUpd()"></label>
-      <label>Horas en total<input id="pdh" type="number" min="0" step="any" inputmode="decimal" value="${esc(PD.horas)}" oninput="PD.horas=this.value;PD.horasMan=true;pdUpd()"></label>
+      <label>Horas en total<input id="pdh" type="text" autocomplete="off" value="${esc(PD.horas===''?'':hrTxt(PD.horas))}" oninput="hhHint(this);const v=parseHoras(this.value);if(v!==null){PD.horas=v;PD.horasMan=true;pdUpd()}" onblur="hhBlur(this)">${hhField('pdh')}</label>
       <label class="wall">Nota<input value="${esc(PD.nota)}" oninput="PD.nota=this.value" placeholder="Opcional"></label>
      </div>
      ${PD.productoId?'<p class="hint">Se ha cargado la receta de la ficha del producto (gramos y horas por pieza). Se multiplican por las piezas que imprimes. Puedes cambiarla para esta impresión.</p>':''}
@@ -657,7 +661,7 @@ function pdProd(id){
   }
   render();
 }
-function pdHoras(){if(PD.horasMan)return;const p=prod(PD.productoId),h=p&&p.ficha?num(p.ficha.horas):0;if(h>0){PD.horas=Math.round(h*Math.max(0,num(PD.piezas))*100)/100;const e=document.getElementById('pdh');if(e)e.value=PD.horas}}
+function pdHoras(){if(PD.horasMan)return;const p=prod(PD.productoId),h=p&&p.ficha?num(p.ficha.horas):0;if(h>0){PD.horas=Math.round(h*Math.max(0,num(PD.piezas))*100)/100;const e=document.getElementById('pdh');if(e){e.value=hrTxt(PD.horas);hhHint(e)}}}
 function pdTotals(){
   const T=Math.max(0,num(PD.piezas)),rows=PD.rows.filter(r=>r.fid&&num(r.g)>0);
   const agg={};let g=0,cost=0;
@@ -680,13 +684,15 @@ function pdRegister(){
   if(t.T<=0){toast('Pon cuántas piezas imprimes.');return}
   if(!PD.productoId&&!PD.etiqueta){toast('Elige un producto o ponle una etiqueta.');return}
   t.rows.forEach(r=>{if(r.key)S.meta.slotMap[r.key]=r.fid});
-  S.impresiones.push({id:uid('i'),fecha:PD.fecha||today(),productoId:PD.productoId||null,etiqueta:PD.etiqueta||'',tandas:1,piezas:num(PD.piezas),fallos:num(PD.fallos),buenas:t.buenas,horas:num(PD.horas)||0,nota:PD.nota,costePlastico:t.cost,sinStock:true,consumo:Object.entries(t.agg).map(([fid,g])=>({fid,g:Math.round(g*10)/10}))});
-  save();const fecha=PD.fecha;PD=newDraft();PD.fecha=fecha;toast('✔ Impresión registrada');render();
+  const pr0=PD.productoId?prod(PD.productoId):null,almUso=((pr0&&pr0.ficha&&pr0.ficha.alm)||[]).map(r=>({aid:r.aid,n:Math.round(num(r.cant)*t.buenas*100)/100})).filter(u=>u.n>0&&alm(u.aid)),almMsg=[];
+  almUso.forEach(u=>{const a=alm(u.aid);a.stock=Math.round((num(a.stock)-u.n)*100)/100;almMsg.push(a.nombre+': quedan '+n0(a.stock)+(num(a.stock)<0?' ▲ falta stock':''))});
+  S.impresiones.push({id:uid('i'),almUso,fecha:PD.fecha||today(),productoId:PD.productoId||null,etiqueta:PD.etiqueta||'',tandas:1,piezas:num(PD.piezas),fallos:num(PD.fallos),buenas:t.buenas,horas:num(PD.horas)||0,nota:PD.nota,costePlastico:t.cost,sinStock:true,consumo:Object.entries(t.agg).map(([fid,g])=>({fid,g:Math.round(g*10)/10}))});
+  save();const fecha=PD.fecha;PD=newDraft();PD.fecha=fecha;toast('✔ Impresión registrada'+(almMsg.length?' · Almacén → '+almMsg.join(' · '):''));render();
 }
 function pdUndo(id){
   const i=S.impresiones.find(x=>x.id===id);if(!i)return;
   ask('Deshacer impresión',`<p>Se borrará esta impresión (${fdate(i.fecha)} · ${esc(impName(i))}) ${i.sinStock?'.':' y se devolverán al stock los gramos restados.'}</p>`,()=>{
-    const sn=snapU();if(!i.sinStock)i.consumo.forEach(c=>{const f=fil(c.fid);if(f)f.gramos=Math.round((num(f.gramos)+num(c.g))*10)/10});
+    const sn=snapU();(i.almUso||[]).forEach(u=>{const a=alm(u.aid);if(a)a.stock=Math.round((num(a.stock)+num(u.n))*100)/100});if(!i.sinStock)i.consumo.forEach(c=>{const f=fil(c.fid);if(f)f.gramos=Math.round((num(f.gramos)+num(c.g))*10)/10});
     S.impresiones=S.impresiones.filter(x=>x.id!==id);save();toastU('Impresión deshecha.',sn);render();
   },'Deshacer');
 }
@@ -774,6 +780,7 @@ function openProd(id,tipo0){
   const f=p.ficha||{};
   edInit('pf',JSON.parse(JSON.stringify(f.fils||[])).map(x=>({fid:x.fid,g:x.g,hint:'',sw:''})),'ficha',prodPreview);
   const bases=S.productos.filter(q=>q.tipo!=='Pack'&&q.tipo!=='Kit'&&q.id!==id);
+  AR=JSON.parse(JSON.stringify((p.ficha&&p.ficha.alm)||[]));
   KR={rows:JSON.parse(JSON.stringify(p.comp||[])),sw:Object.assign({de:'',a:'',precio:''},p.swap||{})};
   modal(id?'Editar':'Nuevo',`<form id="mform" onsubmit="return false" oninput="prodPreview()">
    <div class="fg">
@@ -792,7 +799,7 @@ function openProd(id,tipo0){
    <div class="ko" style="margin-top:14px"><h3>Partes del kit</h3><div id="kr"></div></div>
    <div class="np"><h3 style="margin-top:18px">Ficha interna de impresión</h3>
     <div class="fg">
-     <label>Horas por pieza<input name="horas" type="number" step="any" value="${esc(f.horas||'')}"></label>
+     <label>Horas por pieza<input name="horas" id="fh" type="text" autocomplete="off" value="${f.horas?esc(hrTxt(f.horas)):''}" oninput="hhHint(this);prodPreview()" onblur="hhBlur(this)">${hhField('fh')}</label>
      <label>Plástico manual (€/pieza)<input name="plasticoManual" type="number" step="any" value="${f.plasticoManual?esc(f.plasticoManual):''}"></label>
      <label>Extras (€/pieza)<input name="extras" type="number" step="any" value="${f.extras?esc(f.extras):''}"></label>
      <label>Embalaje<select name="embalaje">${opts([['','Ninguno'],['sobre','Sobre'],['caja','Caja']],f.embalaje||'')}</select></label>
@@ -801,11 +808,12 @@ function openProd(id,tipo0){
      <label>Altura de capa<input name="capa" value="${esc(f.capa||'')}"></label>
     </div>
     <h3 style="margin:16px 0 8px">Filamentos de la receta (gramos por pieza)</h3>${edHtml('pf')}
+    <h3 style="margin:16px 0 8px">Material de almacén (por pieza)</h3><div id="ar"></div>
     <div class="fg" style="margin-top:12px"><label class="wall">Observaciones internas<textarea name="obs" style="min-height:70px">${esc(f.obs||'')}</textarea></label>
     <label class="wall">Archivo / enlace (STL, 3MF…)<input name="link" value="${esc(f.link||'')}"></label></div>
    </div>
    <div class="note" id="pprev"></div></form>`,()=>saveProd(id),{extra:id?`<button class="btn warn" onclick="delProd('${id}')">Borrar</button><button class="btn ghost" onclick="dupProd('${id}')">Duplicar</button>`:''});
-  prodTipo();krRender();prodPreview();
+  prodTipo();krRender();arRender();prodPreview();
 }
 function prodTipo(){
   const t=fv('tipo'),pk=t==='Pack',kt=t==='Kit';
@@ -830,7 +838,7 @@ function readProd(old){
     costeManual:fv('costeManual')===''?null:num(fv('costeManual')),fabAnt:num(fv('fabAnt')),vendAnt:num(fv('vendAnt')),regalados:num(fv('regalados')),extra:num(fv('extra')),
     comp:fv('tipo')==='Kit'?KR.rows.filter(r=>r.id&&num(r.cant)>0).map(r=>({id:r.id,cant:num(r.cant)})):(old&&old.comp)||[],
     swap:fv('tipo')==='Kit'&&KR.sw.de&&KR.sw.a?{de:KR.sw.de,a:KR.sw.a,precio:num(KR.sw.precio)}:null,
-    ficha:{fils,horas:num(fv('horas')),piezas:(fils.length||num(fv('horas')))?1:0,plasticoManual:num(fv('plasticoManual')),extras:num(fv('extras')),embalaje:fv('embalaje'),perfil:fv('perfil'),temp:fv('temp'),capa:fv('capa'),obs:fv('obs'),link:fv('link')}
+    ficha:{alm:AR.filter(r=>r.aid&&num(r.cant)>0).map(r=>({aid:r.aid,cant:num(r.cant)})),fils,horas:(parseHoras(fv('horas'))||0),piezas:(fils.length||(parseHoras(fv('horas'))||0))?1:0,plasticoManual:num(fv('plasticoManual')),extras:num(fv('extras')),embalaje:fv('embalaje'),perfil:fv('perfil'),temp:fv('temp'),capa:fv('capa'),obs:fv('obs'),link:fv('link')}
   });
 }
 function prodPreview(){
@@ -1012,6 +1020,85 @@ function fdKey(e,id){
   fMove(id,n.dataset.id,!up);const h=document.querySelector('.drg[data-id="'+id+'"]');if(h)h.focus();
 }
 
+
+
+/* ---------- ALMACÉN: imanes, tuercas… que se gastan al imprimir ---------- */
+const alm=id=>S.almacen.find(a=>a.id===id);
+function almCoste(p){return ((p.ficha&&p.ficha.alm)||[]).reduce((a,r)=>{const x=alm(r.aid);return a+(x?num(r.cant)*num(x.coste):0)},0)}
+function almUsoDe(id){return S.productos.filter(p=>((p.ficha&&p.ficha.alm)||[]).some(r=>r.aid===id))}
+function almEstado(a){return num(a.stock)<=0?['out','Agotado']:(num(a.min)>0&&num(a.stock)<=num(a.min))?['low','Bajo']:['ok','']}
+function vAlmacen(){
+  const list=S.almacen,mob=isMob();
+  const head=`<h2>Almacén</h2><p class="sub">Imanes, tuercas y otras piezas que van dentro de tus impresiones. Se descuentan solas al registrar una impresión.</p><div class="bar"><button class="btn blue" onclick="openAlm('')">+ Nuevo artículo</button></div>`;
+  if(!list.length)return head+`<div class="empty"><b>Aún no hay artículos</b><p>Crea uno, por ejemplo «Imán 8×3 mm». Luego, en la ficha de cada pieza, indica cuántos lleva.</p></div>`;
+  const row=a=>{const [k,t]=almEstado(a),u=almUsoDe(a.id),us=u.length?u.map(p=>esc(p.nombre)).join(', '):'<span class="hint">sin usar</span>',un=esc(a.unidad||'ud'),nb=String(a.notas||'').trim()?'Notas ●':'Notas';
+    return mob?`<div class="lcard"><div class="lr"><b>${esc(a.nombre)}</b>${k==='ok'?'':chip(k,t)}</div><div class="lr" style="margin-top:4px"><span><b>${n0(a.stock)}</b> ${un}${num(a.min)?` <span class="hint">· mín. ${n0(a.min)}</span>`:''}</span><span class="hint">${num(a.coste)?eur3(a.coste)+'/ud':''}</span></div><div class="hint" style="margin-top:4px">${us}</div><div class="lr" style="margin-top:8px;gap:6px"><button class="btn ghost" onclick="almIn('${a.id}')">+ Entrada</button><button class="btn ghost" onclick="almNotas('${a.id}')">${nb}</button><button class="btn ghost" onclick="openAlm('${a.id}')">Editar</button></div></div>`
+    :`<tr><td class="l"><b>${esc(a.nombre)}</b></td><td><b>${n0(a.stock)}</b> ${un}</td><td>${num(a.min)?n0(a.min):'–'}</td><td>${num(a.coste)?eur3(a.coste):'–'}</td><td>${k==='ok'?'':chip(k,t)}</td><td class="l hint">${us}</td><td class="r"><button class="btn ghost" onclick="almIn('${a.id}')">+ Entrada</button> <button class="btn ghost" onclick="almNotas('${a.id}')">${nb}</button> <button class="btn ghost" onclick="openAlm('${a.id}')">Editar</button></td></tr>`};
+  if(mob)return head+list.map(row).join('');
+  return head+`<div class="tw"><table><tr><th class="l">Artículo</th><th>Stock</th><th>Mínimo</th><th>Coste/ud</th><th>Estado</th><th class="l">Se usa en</th><th></th></tr>${list.map(row).join('')}</table></div>`;
+}
+function openAlm(id){
+  const a=id?alm(id):{nombre:'',unidad:'ud',stock:'',min:'',coste:'',notas:''};
+  modal(id?'Editar artículo':'Nuevo artículo',`<form id="mform" onsubmit="return false"><div class="fg">
+   <label class="wall">Nombre<input name="nombre" value="${esc(a.nombre)}" placeholder="Imán 8×3 mm"></label>
+   <label>Stock actual<input name="stock" type="number" step="any" value="${a.stock===''?'':esc(a.stock)}"></label>
+   <label>Unidad<input name="unidad" value="${esc(a.unidad||'ud')}"></label>
+   <label>Avisar por debajo de<input name="min" type="number" step="any" value="${a.min?esc(a.min):''}"></label>
+   <label>Coste por unidad (€)<input name="coste" type="number" step="any" value="${a.coste?esc(a.coste):''}"></label>
+   <label class="wall">Notas<textarea name="notas" style="min-height:80px" placeholder="Dónde lo compras, referencia, enlace…">${esc(a.notas||'')}</textarea></label></div>
+   <p class="hint">Si pones coste, se suma al coste de cada pieza que lo lleva.</p></form>`,()=>{
+    const n=fv('nombre').trim();if(!n){toast('Ponle un nombre.');return}
+    const d={nombre:n,unidad:fv('unidad').trim()||'ud',stock:num(fv('stock')),min:num(fv('min')),coste:num(fv('coste')),notas:fv('notas').trim()};
+    if(id)Object.assign(alm(id),d);else S.almacen.push(Object.assign({id:uid('a')},d));
+    save();closeModal();render();
+  },{extra:id?`<button class="btn warn" onclick="almDel('${id}')">Borrar</button>`:''});
+}
+function almDel(id){
+  const a=alm(id),u=almUsoDe(id);if(!a)return;
+  ask('Borrar artículo',`<p>Se borrará «${esc(a.nombre)}»${u.length?' y se quitará de la ficha de: '+u.map(p=>esc(p.nombre)).join(', '):''}.</p>`,()=>{
+    S.productos.forEach(p=>{if(p.ficha&&p.ficha.alm)p.ficha.alm=p.ficha.alm.filter(r=>r.aid!==id)});
+    S.almacen=S.almacen.filter(x=>x.id!==id);save();render();toast('Artículo borrado.');
+  },'Borrar');
+}
+function almNotas(id){
+  const a=alm(id);if(!a)return;
+  modal('Notas · '+esc(a.nombre),`<form id="mform" onsubmit="return false"><label class="wall">Dónde lo compras, referencia, enlace…<textarea name="notas" style="min-height:140px" autofocus>${esc(a.notas||'')}</textarea></label></form>`,()=>{
+    a.notas=fv('notas').trim();save();closeModal();render();
+  });
+}
+function almIn(id){
+  const a=alm(id);if(!a)return;
+  modal('Entrada de '+esc(a.nombre),`<form id="mform" onsubmit="return false"><label>Unidades que entran<input name="n" type="number" step="any" inputmode="decimal" autofocus placeholder="100"></label><p class="hint">Ahora hay ${n0(a.stock)} ${esc(a.unidad||'ud')}. Para restar, escribe un número negativo.</p></form>`,()=>{
+    const n=num(fv('n'));if(!n){toast('Escribe cuántas unidades.');return}
+    a.stock=Math.round((num(a.stock)+n)*100)/100;save();closeModal();render();toast('Stock de '+a.nombre+': '+n0(a.stock));
+  },{saveText:'Añadir',cls:'blue'});
+}
+/* material de almacén dentro de la ficha de una pieza */
+let AR=[];
+function arRender(){const el=document.getElementById('ar');if(!el)return;
+  const opt=sel=>`<option value="">— elige —</option>`+S.almacen.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.nombre)}</option>`).join('');
+  el.innerHTML=(S.almacen.length?AR.map((r,i)=>`<div class="lr" style="gap:6px;margin-bottom:6px"><input type="number" min="0" step="any" value="${esc(r.cant)}" style="width:64px" aria-label="Cantidad por pieza" onchange="AR[${i}].cant=this.value;prodPreview()"><span>×</span><select style="flex:1" onchange="AR[${i}].aid=this.value;prodPreview()">${opt(r.aid)}</select><button type="button" class="ico" aria-label="Quitar" onclick="AR.splice(${i},1);arRender();prodPreview()">✕</button></div>`).join('')+`<button type="button" class="btn ghost" onclick="AR.push({aid:'',cant:1});arRender()">+ Añadir material</button>`:`<p class="hint">Aún no tienes artículos. Créalos en la pestaña Almacén.</p>`)}
+/* ---------- HORAS: "1h30", "1:30", "45m", "1,5" ---------- */
+function parseHoras(t){
+  t=String(t==null?'':t).trim().toLowerCase().replace(/\s+/g,' ');if(t==='')return 0;let m;
+  if(m=t.match(/^(\d+(?:[.,]\d+)?)$/))return parseFloat(m[1].replace(',','.'));
+  if(m=t.match(/^(\d+):(\d{1,2})$/))return +m[1]+(+m[2])/60;
+  if(m=t.match(/^(\d+(?:[.,]\d+)?) ?h(?:oras?)?$/))return parseFloat(m[1].replace(',','.'));
+  if(m=t.match(/^(\d+) ?h(?:oras?)? ?(\d{1,2})(?: ?m(?:in(?:utos?)?)?)?$/))return +m[1]+(+m[2])/60;
+  if(m=t.match(/^(\d+) ?m(?:in(?:utos?)?)?$/))return (+m[1])/60;
+  return null;
+}
+function fmtHoras(h){h=Math.round(num(h)*60);if(h<=0)return '0 min';const a=Math.floor(h/60),b=h%60;return (a?a+' h':'')+(a&&b?' ':'')+(b?b+' min':'')}
+const hrTxt=h=>String(Math.round(num(h)*1000)/1000).replace('.',',');
+function hhHint(inp){
+  const e=document.getElementById(inp.id+'-hint');if(!e)return;const v=parseHoras(inp.value);
+  if(inp.value.trim()===''){e.textContent='Escribe 1,5 · 1h30 · 1:30 · 45m';e.className='hint';return}
+  if(v===null){e.textContent='✖ No lo entiendo. Prueba 1,5 · 1h30 · 1:30 · 45m';e.className='hint hh-err';return}
+  e.textContent='= '+fmtHoras(v)+' ('+hrTxt(v).replace(/^/,'')+' h)';e.className='hint';
+}
+function hhBlur(inp){const v=parseHoras(inp.value);if(v!==null&&inp.value.trim()!==''){inp.value=hrTxt(v);hhHint(inp)}}
+function hhAdd(id,min){const inp=document.getElementById(id);if(!inp)return;let v=parseHoras(inp.value);if(v===null)v=0;inp.value=hrTxt(v+min/60);inp.dispatchEvent(new Event('input',{bubbles:true}))}
+const hhField=(id,extra)=>`<span class="hhq">${[[15,'+15 min'],[30,'+30 min'],[60,'+1 h']].map(([m,l])=>`<button type="button" class="btn ghost hhb" onclick="hhAdd('${id}',${m})">${l}</button>`).join('')}</span><span id="${id}-hint" class="hint"></span>`;
 /* ---------- ARRASTRAR PRODUCTOS (ordenar y cambiar de grupo) ---------- */
 let PRD=null;
 const pdSel='tr[data-id],.lcard[data-id],tr[data-pband],.mband[data-pband]';
@@ -1299,7 +1386,7 @@ function openGasto(id){
 function delGasto(id){ask('Borrar gasto','<p>Se borrará el gasto.</p>',()=>{const sn=snapU();S.gastos=S.gastos.filter(g=>g.id!==id);save();toastU('Gasto borrado.',sn);render()},'Borrar')}
 
 /* ---------- MÁS (móvil) ---------- */
-function vMas(){return`<h2>Más</h2><p class="sub">Otras secciones de la app.</p>`+[['panel','Panel','Resumen: beneficio, ventas y alertas'],['gastos','Gastos','Inversión y gastos'],['notas','Notas','Contactos, enlaces e ideas'],['ajustes','Ajustes','Parámetros de coste y copia de seguridad']].map(([k,l,d])=>`<button class="lcard menu" onclick="go('${k}')"><b>${l}</b><span class="hint">${d}</span></button>`).join('')}
+function vMas(){return`<h2>Más</h2><p class="sub">Otras secciones de la app.</p>`+[['almacen','Almacén','Imanes y piezas que se gastan al imprimir'],['panel','Panel','Resumen: beneficio, ventas y alertas'],['gastos','Gastos','Inversión y gastos'],['notas','Notas','Contactos, enlaces e ideas'],['ajustes','Ajustes','Parámetros de coste y copia de seguridad']].map(([k,l,d])=>`<button class="lcard menu" onclick="go('${k}')"><b>${l}</b><span class="hint">${d}</span></button>`).join('')}
 
 /* ---------- NOTAS ---------- */
 function vNotas(){return`<h2>Notas</h2><p class="sub">Contactos, proveedores, enlaces e ideas. Se guarda solo al escribir.</p><textarea oninput="S.notas=this.value;clearTimeout(vNotas.t);vNotas.t=setTimeout(save,400)">${esc(S.notas)}</textarea>`}
@@ -1339,8 +1426,8 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.35';
-const APP_NOTAS='v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_VERSION='1.39';
+const APP_NOTAS='v1.38 · Almacén: notas por artículo con botón y ventana. v1.37 · Almacén: imanes y piezas que se restan solos al imprimir. v1.36 · Horas: escribe 1h30, 1:30, 45m o 1,5, con atajos +15 min, +30 min y +1 h. v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
