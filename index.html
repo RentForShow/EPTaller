@@ -363,6 +363,7 @@ function fix(d){
   d.filamentos.forEach(f=>{if(f.ref==null){const c=String(f.color||'').replace(/\s+/g,' ').trim(),m=/^(.*?)\s*(\d{4,6}(?:\s*\(R\))?)$/.exec(c);if(m&&m[1].trim()){f.color=m[1].trim();f.ref=m[2].trim()}else{f.color=c;f.ref=''}}});
   d.filamentos.forEach(f=>{if(f.hex==null)f.hex=guessHex(f.color)});
   d.productos.forEach(p=>{const f=p.ficha,n=f&&num(f.piezas);if(f&&n>1){const k=1/n,r=v=>Math.round(num(v)*k*10000)/10000;(f.fils||[]).forEach(x=>{x.g=r(x.g)});f.horas=r(f.horas);if(f.plasticoManual)f.plasticoManual=r(f.plasticoManual);if(f.extras)f.extras=r(f.extras);f.piezas=1}});
+  d.skuMap=d.skuMap&&typeof d.skuMap==='object'?d.skuMap:{};
   d.notas=d.notas==null?'':d.notas;
   d.meta=Object.assign({lastBackup:null,slotMap:{}},d.meta);
   return d;
@@ -899,11 +900,11 @@ function vPedidos(){
    <div class="kpi"><small>Por cobrar</small><b>${eur(sum(S.pedidos.filter(o=>o.estado==='Enviado'),oTotal))}</b><em>Enviados sin cobrar</em></div>
    <div class="kpi"><small>Cobrado</small><b>${eur(sum(S.pedidos.filter(o=>o.estado==='Cobrado'),oTotal))}</b><em>Pagado</em></div>
    <div class="kpi y"><small>Beneficio contabilizado</small><b>${eur(sum(cont,o=>oTotal(o)-oCoste(o)))}</b><em>Enviado + Cobrado</em></div></div>
-  <div class="bar"><button class="btn blue" onclick="openPedido('')">+ Nuevo pedido</button><span class="sp"></span>
+  <div class="bar"><button class="btn blue" onclick="openPedido('')">+ Nuevo pedido</button><button class="btn ghost" onclick="webOpen()">Importar pedidos web</button><span class="sp"></span>
    <label style="display:flex;gap:6px;align-items:center">Estado<select onchange="PEF=this.value;render()" style="margin:0;width:auto">${opts([['','Todos'],...ESTADOS],PEF)}</select></label></div>`;
-  if(isMob())return top+(os.map(o=>`<div class="lcard ${o.estado==='Cancelado'?'cancel':''}"><div class="lr"><b>${esc(o.cliente||'(sin cliente)')}</b>${chip(ec[o.estado]||'neu',o.estado)}</div><div class="hint">${fdate(o.fecha)}</div><div style="margin:4px 0">${oProds(o).map(x=>`<div>${x}</div>`).join('')||'<span class="hint">sin productos</span>'}</div><div class="kv"><span>Uds. <b>${n0(oUds(o))}</b></span><span>Total <b>${eur(oTotal(o))}</b></span><span>Benef. <b>${eur(oTotal(o)-oCoste(o))}</b></span></div><div class="lr"><span></span><button class="ico" onclick="openPedido('${o.id}')">Editar</button></div></div>`).join('')||(S.pedidos.length?'<p class="hint">Sin pedidos con ese estado.</p>':'<div class="empty"><b>Aún no hay pedidos</b><p>Pulsa «+ Nuevo pedido». Cuando lo marques como Enviado o Cobrado, contará como venta y restará stock.</p></div>'));
+  if(isMob())return top+(os.map(o=>`<div class="lcard ${o.estado==='Cancelado'?'cancel':''}"><div class="lr"><b>${esc(o.cliente||'(sin cliente)')}</b>${chip(ec[o.estado]||'neu',o.estado)}</div><div class="hint">${fdate(o.fecha)}${o.web?' · Web #'+esc(o.web.n):''}</div><div style="margin:4px 0">${oProds(o).map(x=>`<div>${x}</div>`).join('')||'<span class="hint">sin productos</span>'}</div><div class="kv"><span>Uds. <b>${n0(oUds(o))}</b></span><span>Total <b>${eur(oTotal(o))}</b></span><span>Benef. <b>${eur(oTotal(o)-oCoste(o))}</b></span></div><div class="lr"><span></span><button class="ico" onclick="openPedido('${o.id}')">Editar</button></div></div>`).join('')||(S.pedidos.length?'<p class="hint">Sin pedidos con ese estado.</p>':'<div class="empty"><b>Aún no hay pedidos</b><p>Pulsa «+ Nuevo pedido». Cuando lo marques como Enviado o Cobrado, contará como venta y restará stock.</p></div>'));
   return top+`<div class="tw"><table><tr><th>Fecha</th><th class="l">Cliente</th><th class="l">Productos</th><th>Uds.</th><th>Total</th><th>Coste</th><th>Beneficio</th><th>Estado</th><th></th></tr>
-  ${os.map(o=>`<tr class="${o.estado==='Cancelado'?'cancel':''}"><td>${fdate(o.fecha)}</td><td class="l">${esc(o.cliente)}</td><td class="l" style="white-space:normal">${oProds(o).join('<br>')||'<span class="hint">sin productos</span>'}</td><td>${n0(oUds(o))}</td><td>${eur(oTotal(o))}</td><td>${eur(oCoste(o))}</td><td>${eur(oTotal(o)-oCoste(o))}</td><td>${chip(ec[o.estado]||'neu',o.estado)}</td><td><button class="ico" onclick="openPedido('${o.id}')">Editar</button></td></tr>`).join('')||(S.pedidos.length?'<tr><td colspan="9" class="hint">Sin pedidos con ese estado.</td></tr>':'<tr><td colspan="9"><div class="empty"><b>Aún no hay pedidos</b><p>Pulsa «+ Nuevo pedido». Cuando lo marques como Enviado o Cobrado, contará como venta y restará stock.</p></div></td></tr>')}</table></div>`;
+  ${os.map(o=>`<tr class="${o.estado==='Cancelado'?'cancel':''}"><td>${fdate(o.fecha)}</td><td class="l">${esc(o.cliente)}${o.web?`<br><span class="hint">Web #${esc(o.web.n)}</span>`:''}</td><td class="l" style="white-space:normal">${oProds(o).join('<br>')||'<span class="hint">sin productos</span>'}</td><td>${n0(oUds(o))}</td><td>${eur(oTotal(o))}</td><td>${eur(oCoste(o))}</td><td>${eur(oTotal(o)-oCoste(o))}</td><td>${chip(ec[o.estado]||'neu',o.estado)}</td><td><button class="ico" onclick="openPedido('${o.id}')">Editar</button></td></tr>`).join('')||(S.pedidos.length?'<tr><td colspan="9" class="hint">Sin pedidos con ese estado.</td></tr>':'<tr><td colspan="9"><div class="empty"><b>Aún no hay pedidos</b><p>Pulsa «+ Nuevo pedido». Cuando lo marques como Enviado o Cobrado, contará como venta y restará stock.</p></div></td></tr>')}</table></div>`;
 }
 let OD=null;
 const odLine=()=>({producto:'',cant:1,precio:'',desc:0});
@@ -944,6 +945,145 @@ function odSave(){
   save();closeModal();render();
 }
 function delPedido(id){ask('Borrar pedido','<p>Se borrará el pedido.</p>',()=>{const sn=snapU();S.pedidos=S.pedidos.filter(o=>o.id!==id);save();toastU('Pedido borrado.',sn);render()},'Borrar')}
+
+/* ---------- PEDIDOS WEB (Squarespace → hoja de Google / CSV) ---------- */
+let WI=null;
+const wiNorm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const WCOL={num:['numero de pedido','order id','order number'],fin:['estado financiero','financial status'],pag:['pagado el','paid at'],log:['estado de la logistica','fulfillment status'],comp:['completado el','fulfilled at'],sub:['subtotal'],env:['envio','shipping'],reem:['importe reembolsado','amount refunded'],tot:['total'],cod:['codigo de descuento','discount code'],desc:['importe del descuento','discount amount'],cre:['creado el','created at'],cant:['cantidad del concepto','lineitem quantity'],nom:['nombre del concepto','lineitem name'],pre:['precio del concepto','lineitem price'],sku:['sku del concepto','lineitem sku'],var:['variante del concepto','lineitem variant'],can:['cancelado el','cancelled at'],cli:['nombre de facturacion','billing name']};
+function csvParse(t){
+  t=String(t).replace(/^﻿/,'');
+  const f=t.split('\n',1)[0],sep=f.split(';').length>f.split(',').length?';':',';
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';rows.push(r);r=[]}
+    else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}
+  return rows.filter(x=>x.some(v=>String(v).trim()!==''));
+}
+function wiNum(v){let s=String(v==null?'':v).trim().replace(/^'/,'').replace(/[€\s]/g,'');if(!s||s==='null')return 0;
+  const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+  if(c>-1&&d>-1)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(c>-1)s=s.replace(',','.');
+  const n=parseFloat(s);return isNaN(n)?0:n}
+function wiDate(v){const s=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return''}
+function wiParse(text){
+  const rows=csvParse(text);if(rows.length<2)throw new Error('El archivo está vacío');
+  const hd=rows[0].map(wiNorm),ix={};for(const k in WCOL)ix[k]=hd.findIndex(h=>WCOL[k].includes(h));
+  const falta=['num','nom','sku','cant','pre'].filter(k=>ix[k]<0);
+  if(falta.length)throw new Error('No encuentro estas columnas: '+falta.map(k=>WCOL[k][0]).join(', '));
+  const g=(r,k)=>ix[k]<0?'':String(r[ix[k]]==null?'':r[ix[k]]).trim();
+  const by={},ord=[];let last='';
+  for(const r of rows.slice(1)){
+    let n=g(r,'num').replace(/^#/,'');if(!n)n=last;if(!n)continue;last=n;
+    let o=by[n];
+    if(!o){o=by[n]={n,fecha:wiDate(g(r,'cre'))||wiDate(g(r,'pag')),cliente:g(r,'cli'),fin:g(r,'fin'),log:g(r,'log'),comp:g(r,'comp'),can:g(r,'can'),sub:wiNum(g(r,'sub')),env:wiNum(g(r,'env')),reem:wiNum(g(r,'reem')),tot:wiNum(g(r,'tot')),cod:g(r,'cod'),desc:wiNum(g(r,'desc')),lines:[]};ord.push(o)}
+    const sku=g(r,'sku'),nom=g(r,'nom');if(!sku&&!nom)continue;
+    o.lines.push({sku,nom,var:g(r,'var'),cant:wiNum(g(r,'cant'))||1,pre:wiNum(g(r,'pre'))});
+  }
+  return ord.filter(o=>o.lines.length).sort((a,b)=>(+a.n||0)-(+b.n||0));
+}
+function wiEstado(o){
+  const f=wiNorm(o.fin),l=wiNorm(o.log),tot=o.reem>0&&o.tot>0&&o.reem>=o.tot-0.005;
+  if(o.can||tot)return'Cancelado';
+  const pagado=/pagad|paid/.test(f),envd=!!o.comp||/complet|cumpl|enviad|fulfilled|shipped/.test(l);
+  return envd?(pagado?'Cobrado':'Enviado'):'Pendiente';
+}
+const wiSub=o=>o.lines.reduce((a,l)=>a+l.cant*l.pre,0);
+function wiLineas(o){
+  const sub=wiSub(o),exc=Math.max(0,o.desc-o.env),pc=sub>0?Math.min(100,Math.round(exc/sub*10000)/100):0;
+  return o.lines.map(l=>{const m=S.skuMap[l.sku]||{};return{producto:m.pid,cant:l.cant,precio:l.pre,desc:pc,extra:!!m.extra,coste:null}});
+}
+function wiNota(o){
+  const e=[];e.push('Web #'+o.n);if(o.env>0)e.push('Envío '+eur(o.env));
+  if(o.desc>0)e.push(o.desc<=o.env+0.005?'Envío gratis por descuento'+(o.cod&&o.cod!=='null'?' ('+o.cod+')':''):'Dto. '+eur(o.desc)+(o.cod&&o.cod!=='null'?' ('+o.cod+')':''));
+  if(o.reem>0)e.push('Reembolsado '+eur(o.reem));
+  const esp=wiSub(o)+o.env-o.desc;if(o.tot>0&&Math.abs(esp-o.tot)>0.02)e.push('▲ Revisar importes: la web cobró '+eur(o.tot)+' y las líneas suman '+eur(esp));
+  return e.join(' · ');
+}
+const wiMapOk=sku=>{const m=S.skuMap[sku];return m&&prod(m.pid)};
+function wiAnalyze(){
+  WI.an={};WI.miss=[];const seen={};
+  WI.ords.forEach(o=>{
+    const ex=S.pedidos.find(p=>p.web&&p.web.n===o.n),est=wiEstado(o),missing=o.lines.filter(l=>!wiMapOk(l.sku));
+    let st,cand=null;
+    if(ex)st=ex.web.est!==est?'upd':'same';
+    else{cand=S.pedidos.find(p=>!p.web&&p.fecha===o.fecha&&Math.abs(oTotal(p)-wiSub(o))<0.015)||null;st=cand?'dup':(missing.length?'sku':'new')}
+    WI.an[o.n]={st,est,ex,cand,missing};
+    if(!ex)missing.forEach(l=>{if(!seen[l.sku]){seen[l.sku]=1;WI.miss.push(l)}});
+  });
+}
+function webOpen(){
+  WI={ords:null,an:{},miss:[],dec:{},err:'',src:''};
+  modal('Pedidos de la web','<div id="wibody"></div>',wiApply,{saveText:'Importar'});
+  wiRender();
+  if(S.ajustes.webCsv)wiTraer();
+}
+async function wiTraer(){
+  const el=document.getElementById('wiurl'),u=((el?el.value:S.ajustes.webCsv)||'').trim();
+  if(!u){toast('Pega primero el enlace CSV');return}
+  if(S.ajustes.webCsv!==u){S.ajustes.webCsv=u;save()}
+  WI.err='';WI.cargando=true;wiRender();
+  try{const r=await fetch(u.replace(/\/pubhtml.*$/,'/pub?output=csv'),{cache:'no-store'});if(!r.ok)throw new Error('error '+r.status);wiLoad(await r.text(),'enlace')}
+  catch(e){WI.cargando=false;WI.err='No he podido leer el enlace ('+e.message+'). Revisa que la hoja esté publicada como CSV o usa «Elegir archivo CSV».';wiRender()}
+}
+function wiFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>wiLoad(String(rd.result),f.name);rd.readAsText(f)}
+function wiLoad(text,src){WI.cargando=false;try{WI.ords=wiParse(text);WI.err='';WI.src=src;WI.dec={};wiAnalyze()}catch(e){WI.ords=null;WI.err=e.message}wiRender()}
+function wiMap(i,v){const l=WI.miss[i];if(!l)return;if(v)S.skuMap[l.sku]={pid:v,extra:false};else delete S.skuMap[l.sku];save();wiAnalyze();wiRender()}
+function wiExtra(i,v){const l=WI.miss[i];if(l&&S.skuMap[l.sku]){S.skuMap[l.sku].extra=!!v;save()}}
+function wiDec(n,v){WI.dec[n]=v;wiRender()}
+function wiRender(){
+  const el=document.getElementById('wibody');if(!el||!WI)return;
+  const prodOpts=sel=>opts([['','— elige tu producto —'],...S.productos.map(q=>[q.id,q.nombre+(q.tipo==='Pack'?' (pack oferta)':q.tipo==='Kit'?' (kit)':'')])],sel);
+  let h=`<div class="cpl"><label>Enlace CSV de la hoja publicada<input id="wiurl" value="${esc(S.ajustes.webCsv||'')}" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" onchange="S.ajustes.webCsv=this.value.trim();save()"></label>
+   <div class="bar" style="margin:8px 0 0"><button type="button" class="btn blue" onclick="wiTraer()">Traer pedidos</button><label class="btn ghost" style="cursor:pointer;display:inline-flex;align-items:center">Elegir archivo CSV…<input type="file" accept=".csv,text/csv,text/plain" onchange="wiFile(this)" style="display:none"></label></div></div>`;
+  if(WI.cargando)h+=`<p class="hint">Leyendo la hoja…</p>`;
+  if(WI.err)h+=`<p><b>✖ ${esc(WI.err)}</b></p>`;
+  if(WI.ords){
+    const A=WI.an,c=k=>WI.ords.filter(o=>A[o.n].st===k).length,hid=c('same');
+    h+=`<p style="margin:12px 0 6px"><b>${WI.ords.length}</b> pedidos en la hoja (${esc(WI.src)}): <b>${c('new')+c('sku')}</b> nuevos · <b>${c('dup')}</b> posibles duplicados · <b>${c('upd')}</b> con cambio de estado · ${hid} ya al día.</p>`;
+    if(WI.miss.length){
+      h+=`<h3 style="margin:14px 0 6px">▲ SKU sin asignar (${WI.miss.length})</h3><p class="hint">Asigna cada SKU de la web a un producto de tu app. Se recuerda para siempre.</p>`+WI.miss.map((l,i)=>{const m=S.skuMap[l.sku],p=m&&prod(m.pid);
+        return`<div class="cpl"><div class="lr"><b>${esc(l.sku||'(sin SKU)')}</b></div><div class="hint">${esc(l.nom)}${l.var?' · '+esc(l.var):''}</div>
+        <label>Producto de tu app<select onchange="wiMap(${i},this.value)">${prodOpts(p?p.id:'')}</select></label>
+        ${p&&p.tipo==='Kit'&&p.swap&&p.swap.de&&p.swap.a?`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" ${m.extra?'checked':''} onchange="wiExtra(${i},this.checked)" style="width:auto;min-height:0"> ${swapTxt(p)}</label>`:''}</div>`}).join('');
+    }
+    h+=`<h3 style="margin:14px 0 6px">Pedidos</h3>`+WI.ords.filter(o=>A[o.n].st!=='same').map(o=>{const a=A[o.n];
+      const ch=a.st==='new'?chip('ok','Nuevo'):a.st==='sku'?chip('low','Falta asignar SKU'):a.st==='upd'?chip('info','Pasa a '+a.est):chip('low','Posible duplicado');
+      const dec=WI.dec[o.n]||'link';
+      return`<div class="lcard"><div class="lr"><b>#${esc(o.n)} · ${fdate(o.fecha)}${o.cliente?' · '+esc(o.cliente):''}</b>${ch}</div>
+       <div class="hint">${o.lines.map(l=>n0(l.cant)+' × '+esc(l.nom)+(l.var?' ('+esc(l.var)+')':'')).join('<br>')}</div>
+       <div class="kv"><span>Subtotal <b>${eur(wiSub(o))}</b></span><span>Envío <b>${eur(o.env)}</b></span><span>Estado web <b>${esc(a.est)}</b></span></div>
+       ${a.st==='dup'?`<p class="hint">Ya tienes un pedido de ${esc(a.cand.cliente||'(sin cliente)')} el ${fdate(a.cand.fecha)} por ${eur(oTotal(a.cand))}.</p><label>¿Es el mismo?<select onchange="wiDec('${esc(o.n)}',this.value)">${opts([['link','Sí, ya lo tengo: vincularlo'],['imp','No, importarlo como nuevo'],['skip','Omitir']],dec)}</select></label>`:''}
+       ${a.st==='upd'?`<p class="hint">En tu app está como ${esc(a.ex.estado)}.</p>`:''}</div>`}).join('')||'<p class="hint">Nada que importar.</p>';
+  }
+  h+=`<details style="margin-top:14px"><summary><b>Cómo conectar tu hoja de Google</b></summary><div class="hint" style="margin-top:8px">
+   <ol style="padding-left:18px;margin:0">
+   <li>En «ELPUTORIDER ORDERS» crea una pestaña nueva y en la celda A1 pega:<br><code style="user-select:all;word-break:break-all">=QUERY(Sheet1!A:BZ;"select A,C,D,E,F,H,I,K,L,M,N,P,Q,R,S,T,U,Y,AO";1)</code><br>Así solo salen las columnas necesarias (sin direcciones, teléfonos ni correos). Quita la Y si no quieres ni el nombre.</li>
+   <li>Archivo → Compartir → <b>Publicar en la Web</b> → elige <b>esa pestaña nueva</b> y formato <b>CSV</b> → Publicar.</li>
+   <li>Copia el enlace, pégalo arriba y pulsa «Traer pedidos». No publiques la pestaña original: lleva datos personales.</li></ol>
+   <p>Los pedidos ya importados no se tocan; solo se actualiza su estado si cambia en la web (enviado, cancelado…). La exportación de Squarespace no refleja cambios posteriores, así que las cancelaciones o reembolsos pueden tardar o no aparecer.</p></div></details>`;
+  el.innerHTML=h;
+}
+function wiApply(){
+  if(!WI||!WI.ords){toast('Primero trae los pedidos');return}
+  const sn=snapU();let nu=0,up=0,vi=0,sk=0;
+  WI.ords.forEach(o=>{const a=WI.an[o.n];if(!a)return;
+    const web={n:o.n,est:a.est,envio:o.env,reem:o.reem,tot:o.tot};
+    if(a.st==='upd'){a.ex.estado=a.est;a.ex.web.est=a.est;a.ex.web.reem=o.reem;up++;return}
+    if(a.st==='new'||a.st==='sku'||a.st==='dup'){
+      const dec=a.st==='dup'?(WI.dec[o.n]||'link'):'imp';
+      if(dec==='skip')return;
+      if(dec==='link'){a.cand.web=web;vi++;return}
+      if(a.missing.length){sk++;return}
+      S.pedidos.push({id:uid('o'),fecha:o.fecha||today(),cliente:o.cliente||('Web #'+o.n),estado:a.est,notas:wiNota(o),lineas:wiLineas(o),web});nu++;
+    }
+  });
+  freezeOrders();S.ajustes.webUlt=new Date().toISOString();save();closeModal();render();
+  toastU(`Web: ${nu} nuevos, ${up} actualizados${vi?', '+vi+' vinculados':''}${sk?' · '+sk+' sin SKU asignado':''}.`,sn);
+}
 
 /* ---------- FILAMENTO ---------- */
 let FSEL=new Set(),FSM=false;
@@ -1446,8 +1586,8 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.44';
-const APP_NOTAS='v1.44 · Productos: botón Imprimir junto a Editar (abre Imprimir con ese producto y 1 pieza). v1.43 · Productos: columna Beneficio/pieza (precio − coste). v1.42 · Importes siempre con 2 decimales; el material de almacén cuenta en el coste aunque el producto no tenga filamentos ni horas; aviso si el coste manual lo tapa. v1.41 · Almacén: en la ficha el desplegable muestra cuántos quedan; en Imprimir el resumen indica cuánto usa, cuánto hay y cuánto quedará (avisa si falta). v1.40 · Almacén: botón Duplicar en la ficha del artículo. v1.38 · Almacén: notas por artículo con botón y ventana. v1.37 · Almacén: imanes y piezas que se restan solos al imprimir. v1.36 · Horas: escribe 1h30, 1:30, 45m o 1,5, con atajos +15 min, +30 min y +1 h. v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_VERSION='1.45';
+const APP_NOTAS='v1.45 · Pedidos: botón «Importar pedidos web» (hoja de Google / CSV de Squarespace): asigna SKU a productos, evita duplicados y actualiza estados. v1.44 · Productos: botón Imprimir junto a Editar (abre Imprimir con ese producto y 1 pieza). v1.43 · Productos: columna Beneficio/pieza (precio − coste). v1.42 · Importes siempre con 2 decimales; el material de almacén cuenta en el coste aunque el producto no tenga filamentos ni horas; aviso si el coste manual lo tapa. v1.41 · Almacén: en la ficha el desplegable muestra cuántos quedan; en Imprimir el resumen indica cuánto usa, cuánto hay y cuánto quedará (avisa si falta). v1.40 · Almacén: botón Duplicar en la ficha del artículo. v1.38 · Almacén: notas por artículo con botón y ventana. v1.37 · Almacén: imanes y piezas que se restan solos al imprimir. v1.36 · Horas: escribe 1h30, 1:30, 45m o 1,5, con atajos +15 min, +30 min y +1 h. v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
