@@ -22,26 +22,26 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#15151a;background:#fff}
 button,input,select,textarea{font:inherit}
 header.top{background:var(--carbon);color:#fff;position:sticky;top:0;z-index:20;border-bottom:4px solid var(--yellow)}
-.brand{padding:10px 16px 4px;font-weight:bold;font-size:18px;letter-spacing:.3px}
+.brand{padding:10px 16px 4px;font-weight:600;font-size:18px;letter-spacing:.3px}
 .brand span{color:var(--yellow);font-weight:normal;font-size:13px;margin-left:6px}
 nav{display:flex;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 /* v1.62 · Para enviar */
-.envs{margin:6px 0 18px}.envs h3{margin:0 0 4px}.envs .sub{margin:0 0 10px}
+.envs{margin:6px 0 16px}.envs h3{margin:0 0 4px}.envs .sub{margin:0 0 10px}
 .env{border:1px solid var(--blue);background:var(--pale);border-radius:3px;padding:12px 14px;margin:0 0 10px;display:grid;grid-template-columns:1.1fr 1.4fr 1.2fr;gap:12px 20px;align-items:start;transition:opacity 150ms var(--ease),transform 150ms var(--ease)}
 .env.out{opacity:0;transform:translateY(-4px)}
-.env h4{margin:0 0 2px;font-size:15px}.env .m{color:var(--grey);font-size:13px;line-height:1.5}.env ul{margin:4px 0 0;padding-left:16px;font-size:14px}.env .addr{font-size:14px;line-height:1.5}
+.env h4{margin:0 0 2px;font-size:14px}.env .m{color:var(--grey);font-size:13px;line-height:1.5}.env ul{margin:4px 0 0;padding-left:16px;font-size:14px}.env .addr{font-size:14px;line-height:1.5}
 .env .act{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.env .act input{width:100%}.env .row{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:700px){.env{grid-template-columns:1fr}.env .btn,.env .ico{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.env{transition:none}}
 nav button.sep{margin-left:8px;position:relative}nav button.sep::before{content:'';position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:#3d3d4b}
 nav button{background:none;border:0;color:#cfd0d8;padding:10px 14px;font-size:14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
-nav button.on{color:#fff;font-weight:bold;border-bottom-color:var(--blue)}
+nav button.on{color:#fff;font-weight:600;border-bottom-color:var(--blue)}
 main{max-width:1240px;margin:0 auto;padding:16px}
-h2{margin:6px 0 2px;font-size:22px;color:var(--carbon)}
-h3{margin:0 0 10px;font-size:15px;color:var(--carbon)}
+h2{margin:6px 0 2px;font-size:20px;color:var(--carbon)}
+h3{margin:0 0 10px;font-size:14px;color:var(--carbon)}
 .sub{color:var(--grey);margin:0 0 14px;font-size:13px;line-height:1.4}
-.banner{background:var(--yellowL);border:1px solid var(--yellow);padding:9px 14px;margin:0;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner{background:var(--yellowL);border:1px solid var(--yellow);padding:8px 14px;margin:0;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .card{border:1px solid var(--line);background:#fff;padding:14px;margin-bottom:14px}
 .card.dark{border-color:var(--carbon)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -49,12 +49,12 @@ h3{margin:0 0 10px;font-size:15px;color:var(--carbon)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .kpi{background:var(--pale);border:1px solid var(--line);padding:10px 14px}
 .kpi.y{border-color:var(--yellow);background:var(--yellowL)}
-.kpi small{display:block;color:var(--grey);font-weight:bold;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
+.kpi small{display:block;color:var(--grey);font-weight:600;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
 .kpi b{display:block;font-size:24px;color:var(--carbon);margin:4px 0}
 .kpi em{font-size:12px;color:var(--grey);display:block;overflow-wrap:anywhere}.kpi .chip{white-space:normal}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.kpi b{font-size:20px}.kpi{padding:8px 10px}.kpi small{font-size:10px}main{padding:10px}}
-label{display:block;font-size:12px;color:var(--grey);font-weight:bold}
+label{display:block;font-size:12px;color:var(--grey);font-weight:600}
 label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;font-weight:normal}
 input,select,textarea{border:1px solid #c9c9d1;border-radius:4px;padding:8px;background:var(--cream);color:#0000c8;min-height:38px}
 select{color:#0000c8}
@@ -63,31 +63,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .fg .w2{grid-column:span 2}.fg .wall{grid-column:1/-1}
 @media(max-width:480px){.fg .w2{grid-column:1/-1}}
-.btn{background:var(--carbon);color:#fff;border:0;padding:10px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn{background:var(--carbon);color:#fff;border:0;padding:10px 16px;border-radius:4px;cursor:pointer;font-weight:600}
 .btn.blue{background:var(--blue)}.btn.ghost{background:#fff;color:var(--carbon);border:1px solid var(--carbon)}
 .btn.warn{background:#fff;color:var(--red);border:1px solid var(--red)}
-.btn.big{padding:14px 22px;font-size:16px;width:100%}
+.btn.big{padding:14px 24px;font-size:16px;width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.ico{background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer;padding:6px 9px;color:var(--grey)}
+.ico{background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer;padding:6px 8px;color:var(--grey)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bar .sp{flex:1}
 .tw{overflow-x:auto;border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{background:var(--carbon);color:#fff;padding:8px 8px;text-align:center;font-size:12px;white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-td.n,th.n{text-align:right;padding-right:18px}td.l,th.l{text-align:left}td.l{white-space:normal}td.r{text-align:right}
-tr.band,.mband{cursor:pointer;user-select:none}.gcol{display:none}.pno{display:none!important}.qs .gcol{display:revert}.band .gn,.mband .gn{font-weight:normal;opacity:.85;margin-left:4px}.band .cv,.mband .cv{display:inline-block;width:1em}tr.band td{background:var(--blue);color:#fff;font-weight:bold;text-align:left;padding:6px 10px}
-tr.tot td{background:var(--blueL);font-weight:bold;color:var(--carbon);border-top:2px solid var(--blue)}
-tr.pack td:first-child{padding-left:22px;font-style:italic}
+td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+td.n,th.n{text-align:right;padding-right:16px}td.l,th.l{text-align:left}td.l{white-space:normal}td.r{text-align:right}
+tr.band,.mband{cursor:pointer;user-select:none}.gcol{display:none}.pno{display:none!important}.qs .gcol{display:revert}.band .gn,.mband .gn{font-weight:normal;opacity:.85;margin-left:4px}.band .cv,.mband .cv{display:inline-block;width:1em}tr.band td{background:var(--blue);color:#fff;font-weight:600;text-align:left;padding:6px 10px}
+tr.tot td{background:var(--blueL);font-weight:600;color:var(--carbon);border-top:2px solid var(--blue)}
+tr.pack td:first-child{padding-left:24px;font-style:italic}
 tr.cancel td{color:#8a8a95;text-decoration:line-through}
 tr:hover td{background:#fafaff}tr.band:hover td{background:var(--blue)}tr.tot:hover td{background:var(--blueL)}
-.chip{display:inline-block;padding:2px 8px;border-radius:3px;font-weight:bold;font-size:11px;white-space:nowrap}
+.chip{display:inline-block;padding:2px 8px;border-radius:3px;font-weight:600;font-size:11px;white-space:nowrap}
 .chip.ok{background:var(--blueL);color:var(--carbon)}
 .chip.low{background:var(--yellowL);color:#7A4A00}
 .chip.out{background:var(--orange);color:#000}
 .chip.neu{background:#ececf0;color:var(--grey)}
 .chip.info{background:var(--blue);color:#fff}
-.neg{color:var(--red);font-weight:bold}
+.neg{color:var(--red);font-weight:600}
 .cdot{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid rgba(150,150,160,.75);vertical-align:-4px;flex:none;text-align:center;font-size:11px;font-style:normal;line-height:14px}
 .cdot.big{width:32px;height:32px;border-radius:8px;vertical-align:middle}
 .cnm{display:flex;align-items:center;gap:10px}.cnm>span{display:block}.cnm b,.cnm .hint{display:block}
@@ -98,46 +98,46 @@ table.fl .cnm{gap:8px}table.fl .cdot.big{width:22px;height:22px;border-width:2px
 table.fl .cnm b{font-size:13px}
 table.fl .rst b,table.fl .rst .hint{display:inline}table.fl .rst b{font-size:14px}table.fl .rst .hint{margin-left:6px}
 table.fl .ico{padding:2px 8px;font-size:12px}
-table.fl .tg{padding:0 7px;font-size:11px}table.fl .chip{padding:1px 7px}
-table.fl .drg{padding:0 6px;font-size:17px}
-.lcard.fc{padding:7px 10px;margin-bottom:6px}.lcard.fc .rst b,.lcard.fc .rst .hint{display:inline}.lcard.fc .cdot.big{width:26px;height:26px}
+table.fl .tg{padding:0 8px;font-size:11px}table.fl .chip{padding:1px 8px}
+table.fl .drg{padding:0 6px;font-size:16px}
+.lcard.fc{padding:8px 10px;margin-bottom:6px}.lcard.fc .rst b,.lcard.fc .rst .hint{display:inline}.lcard.fc .cdot.big{width:26px;height:26px}
 tr.band td{padding:4px 10px}
 .cdot.none{background:transparent}
-@media(max-width:480px){.tbtn{padding:6px 9px;font-size:12px}}
+@media(max-width:480px){.tbtn{padding:6px 8px;font-size:12px}}
 .brand .logo{display:flex;align-items:center;gap:10px}.brand img{height:34px;width:auto;display:block}
-.ver{font-style:normal;font-size:12px;font-weight:bold;color:#1E1E24;background:#FFD21F;border-radius:3px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.ver{font-style:normal;font-size:12px;font-weight:600;color:#1E1E24;background:#FFD21F;border-radius:3px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .cpl{border:1px solid var(--line);padding:10px;margin-bottom:10px;background:var(--pale)}
 .cpl .fg{margin-top:8px}
 .selbar{position:fixed;left:0;right:0;bottom:0;z-index:29;background:var(--pale);color:inherit;border-top:4px solid var(--yellow);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 -4px 14px rgba(0,0,0,.35)}
 .selbar .btn:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:700px){
-.selbar{bottom:56px;flex-wrap:nowrap;gap:6px;padding:8px 10px}.selbar .btn{padding:8px 9px;font-size:13px;white-space:nowrap}#selcount{font-size:13px;white-space:nowrap}}
+.selbar{bottom:56px;flex-wrap:nowrap;gap:6px;padding:8px 10px}.selbar .btn{padding:8px 8px;font-size:13px;white-space:nowrap}#selcount{font-size:13px;white-space:nowrap}}
 input.selc{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#2A5CFF;cursor:pointer}
 .lcard.selected{outline:2px solid #FFD21F;outline-offset:-2px}
 tr.selected td{background:rgba(255,210,31,.14)}
-.lbl{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
-.tg{display:inline-block;padding:1px 8px;border:1px solid var(--carbon);border-radius:10px;font-size:11px;font-weight:bold;margin-right:2px}
+.lbl{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.tg{display:inline-block;padding:1px 8px;border:1px solid var(--carbon);border-radius:10px;font-size:11px;font-weight:600;margin-right:2px}
 .tgb{border:1px solid var(--grey);background:#fff;color:var(--carbon);border-radius:14px;padding:6px 12px;font-size:13px;margin:0 4px 6px 0;cursor:pointer}
-.tgb.on{background:var(--carbon);color:#fff;border-color:var(--carbon);font-weight:bold}
+.tgb.on{background:var(--carbon);color:#fff;border-color:var(--carbon);font-weight:600}
 html[data-theme=dark] .tg{border-color:#8FA8FF;color:#DCE5FF}
 html[data-theme=dark] .tgb{background:#1c1c24;color:#ddd;border-color:#4a4a58}
 html[data-theme=dark] .tgb.on{background:#2A5CFF;color:#fff;border-color:#6C8BFF}
 .meter{display:inline-block;width:64px;height:8px;background:#e6e6ec;vertical-align:middle;margin-right:6px;border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--blue)}
 .meter.low i{background:var(--yellow)}.meter.out i{background:var(--orange)}
-.hbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.hbar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
 .hbar .n{width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbar .b{flex:1;background:#ececf0;height:14px;border-radius:2px}
 .hbar .b i{display:block;height:100%;background:var(--blue);border-radius:2px}
 .hbar.y .b i{background:var(--yellow)}
-.hbar .v{width:84px;text-align:right;font-weight:bold}
-.note{background:var(--yellowL);border:1px solid var(--yellow);padding:8px 12px;font-size:12.5px;line-height:1.45;margin:10px 0}
+.hbar .v{width:84px;text-align:right;font-weight:600}
+.note{background:var(--yellowL);border:1px solid var(--yellow);padding:8px 12px;font-size:12px;line-height:1.45;margin:10px 0}
 .hint{font-size:12px;color:var(--grey);margin-top:4px}
-.sw{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:5px}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
 .edrow{display:grid;grid-template-columns:1fr 120px 34px;gap:8px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .edrow.pr{grid-template-columns:1fr 110px 100px 100px 34px}
-.edc span{display:block;font-size:11px;color:var(--grey);font-weight:bold}
-.edc b{display:block;padding:9px 0}
+.edc span{display:block;font-size:11px;color:var(--grey);font-weight:600}
+.edc b{display:block;padding:8px 0}
 .edsel select{width:100%}
 @media(max-width:700px){.edrow,.edrow.pr{grid-template-columns:1fr 1fr 34px}.edrow .edsel{grid-column:1/-1}.edrow.pr{grid-template-columns:1fr 1fr 1fr 34px}.edrow.pr .edsel{grid-column:1/-1}}
 .ov{position:fixed;inset:0;background:rgba(20,20,30,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
@@ -147,12 +147,12 @@ html[data-theme=dark] .tgb.on{background:#2A5CFF;color:#fff;border-color:#6C8BFF
 .mb{padding:16px}
 .mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .mf .sp{flex:1}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--carbon);color:#fff;padding:10px 18px;border:1px solid var(--yellow);z-index:60;display:none;max-width:92vw;font-size:13px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--carbon);color:#fff;padding:10px 16px;border:1px solid var(--yellow);z-index:60;display:none;max-width:92vw;font-size:13px}
 .sumrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);gap:10px}
 .sumrow b{text-align:right}
 .hist{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .hist .m{flex:1;min-width:220px}
-.pill{display:inline-block;background:var(--pale);border:1px solid var(--line);border-radius:3px;padding:1px 7px;margin:2px 4px 2px 0;font-size:12px}
+.pill{display:inline-block;background:var(--pale);border:1px solid var(--line);border-radius:3px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12px}
 .legend{font-size:12px;color:var(--grey);margin-top:8px}
 
 .brand{display:flex;justify-content:space-between;align-items:center}
@@ -162,18 +162,18 @@ html[data-theme=dark] .tgb.on{background:#2A5CFF;color:#fff;border-color:#6C8BFF
 .lcard.tot{border-color:var(--yellow);background:var(--yellowL)}
 .lcard.pk{margin-left:14px;border-style:dashed;background:#fff}
 .lcard.cancel b,.lcard.cancel .kv{text-decoration:line-through;opacity:.7}
-.lcard.menu{display:block;width:100%;text-align:left;color:inherit;cursor:pointer;font-size:15px;padding:14px}
+.lcard.menu{display:block;width:100%;text-align:left;color:inherit;cursor:pointer;font-size:14px;padding:14px}
 .lcard.menu b{display:block;margin-bottom:2px}
 .lr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0}
-.mband{background:var(--blue);color:#fff;font-weight:bold;padding:6px 10px;margin:12px 0 8px}
+.mband{background:var(--blue);color:#fff;font-weight:600;padding:6px 10px;margin:12px 0 8px}
 @media(max-width:700px){
  nav#nav{display:none}
  #bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--carbon);border-top:3px solid var(--yellow);z-index:30}
- #bnav button{flex:1;background:none;border:0;color:#cfd0d8;padding:7px 2px 9px;font-size:11px;display:flex;flex-direction:column;gap:1px;align-items:center;cursor:pointer}
+ #bnav button{flex:1;background:none;border:0;color:#cfd0d8;padding:8px 2px 8px;font-size:11px;display:flex;flex-direction:column;gap:1px;align-items:center;cursor:pointer}
  #bnav button span{font-size:18px;line-height:1.2}
- #bnav button.on{color:#fff;font-weight:bold;box-shadow:inset 0 3px 0 var(--blue)}
- body{padding-bottom:70px}
+ #bnav button.on{color:#fff;font-weight:600;box-shadow:inset 0 3px 0 var(--blue)}
+ body{padding-bottom:72px}
  .brand{padding:8px 14px}
  .banner{font-size:12px;padding:6px 10px;gap:8px}.banner .btn{padding:6px 10px;font-size:12px}
  h2{font-size:20px}
@@ -224,7 +224,7 @@ tr.dropa td{box-shadow:inset 0 -3px 0 var(--yellow)}
 .thb{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:2px 4px;white-space:nowrap;min-height:0}
 .thb:hover{text-decoration:underline}
 .thb:focus-visible{outline:2px solid var(--yellow);outline-offset:1px}
-.tundo{margin-left:12px;background:var(--yellow);color:#1E1E24;border:0;padding:6px 12px;font-weight:700;cursor:pointer;min-height:32px;font-size:13px}
+.tundo{margin-left:12px;background:var(--yellow);color:#1E1E24;border:0;padding:6px 12px;font-weight:600;cursor:pointer;min-height:32px;font-size:13px}
 @media(max-width:700px){#toast{bottom:78px;width:max-content}}
 
 /* ---- piel v1.32 ---- */
@@ -237,10 +237,10 @@ tr.dropa td{box-shadow:inset 0 -3px 0 var(--yellow)}
 .kpi b,td,th,.rst,.hbar .v{font-variant-numeric:tabular-nums}
 .hero{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
 .hero small{color:var(--grey);font-size:12px}
-.hb{font-size:38px;font-weight:bold;line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums;color:var(--carbon)}
+.hb{font-size:34px;font-weight:600;line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums;color:var(--carbon)}
 .hb.neg{color:var(--red)}
 .pb{height:8px;border-radius:4px;background:#e6e6ec;overflow:hidden;margin:10px 0 4px}.pb i{display:block;height:100%;background:var(--blue)}
-.nov ul{margin:6px 0 10px;padding-left:18px;font-size:14px;line-height:1.5}.nov li{margin-bottom:4px}
+.nov ul{margin:6px 0 10px;padding-left:16px;font-size:14px;line-height:1.5}.nov li{margin-bottom:4px}
 .bk{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 16px 0;padding:10px 14px;border:1px solid var(--yellow);border-radius:3px;font-size:14px}.bk .btn{min-height:44px}
 .cpinfo{flex:1;text-align:right;font-size:12px;color:#a8a8b8;white-space:nowrap}.cpinfo.w{color:var(--yellow)}.cpinfo~.tbtn{margin-left:10px!important}
 .seg{display:inline-flex;gap:0}.seg .btn+.btn{margin-left:-1px}
@@ -250,11 +250,11 @@ details.mas>summary::-webkit-details-marker{display:none}
 details.mas .menu{position:absolute;z-index:15;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px #0005;transform-origin:top left;animation:mpop 160ms var(--ease)}
 @keyframes mpop{from{opacity:0;transform:scale(.96)}}
 details.mas .menu .btn{text-align:left;width:100%}
-details.sy>summary{cursor:pointer;font-weight:bold;font-size:15px;list-style:none}
+details.sy>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}
 details.sy>summary::-webkit-details-marker{display:none}
 details.sy>summary:before{content:"";display:inline-block;width:.45em;height:.45em;border-right:2px solid var(--grey);border-bottom:2px solid var(--grey);transform:rotate(-45deg);margin-right:.7em;vertical-align:.1em}details.sy[open]>summary:before{transform:rotate(45deg);vertical-align:.2em}
 details.sy[open]>summary{margin-bottom:10px}
-.empty{text-align:center;padding:34px 16px}.empty b{display:block;font-size:16px;margin-bottom:6px}.empty p{margin:0 0 14px;color:var(--grey)}
+.empty{text-align:center;padding:32px 16px}.empty b{display:block;font-size:16px;margin-bottom:6px}.empty p{margin:0 0 14px;color:var(--grey)}
 table.fl .meter{width:70px;margin-left:10px}
 @media(max-width:480px){.cpinfo{font-size:11px}.tbtn{padding:4px 8px}.brand img{height:30px}}
 html[data-theme=dark] body{background:#121218}
@@ -279,11 +279,11 @@ html[data-theme=dark] .card,html[data-theme=dark] .card.dark,html[data-theme=dar
 :root{--disp:'Barlow Condensed','Arial Narrow','DejaVu Sans Condensed',Arial,sans-serif;--body:'IBM Plex Sans','Segoe UI',system-ui,Arial,sans-serif}
 body{font-family:var(--body)}
 button,input,select,textarea{font-family:var(--body)}
-h2{font-family:var(--disp);font-size:30px;font-weight:600;letter-spacing:.2px;margin:6px 0 4px}
-h3{font-family:var(--disp);font-size:21px;font-weight:600;margin:0 0 10px}
+h2{font-family:var(--disp);font-size:28px;font-weight:600;letter-spacing:.2px;margin:6px 0 4px}
+h3{font-family:var(--disp);font-size:20px;font-weight:600;margin:0 0 10px}
 .kpi b{font-family:var(--disp);font-size:28px;font-weight:600}
 .hb{font-family:var(--disp);font-weight:700;font-size:80px;line-height:.95;letter-spacing:-.5px;margin:6px 0 12px}
-@media(max-width:480px){.hb{font-size:56px}h2{font-size:26px}}
+@media(max-width:480px){.hb{font-size:56px}h2{font-size:24px}}
 .btn,.ico,input,select,textarea,.tbtn,details.mas .menu{border-radius:3px}
 .chip,.meter,.meter i,.tg,.pb,.pb i{border-radius:2px}
 .btn{font-weight:600}
@@ -310,14 +310,14 @@ html[data-theme=dark] :focus-visible{outline-color:var(--yellow)}
 html[data-theme=dark] .pb.big i{background:var(--yellow)}
 .pb.big u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--pale)}
 html[data-theme=dark] .pb.big u{background:#121218}
-.pbl{position:relative;height:16px;font-size:12px;color:var(--grey);margin-bottom:18px;font-variant-numeric:tabular-nums}.pbl span{position:absolute;top:0;white-space:nowrap}.pbl span:nth-child(1){left:0}.pbl span:nth-child(2){left:50%;transform:translateX(-50%)}.pbl span:nth-child(3){right:0}
-.ledger{display:flex;align-items:flex-end;gap:10px 18px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.pbl{position:relative;height:16px;font-size:12px;color:var(--grey);margin-bottom:16px;font-variant-numeric:tabular-nums}.pbl span{position:absolute;top:0;white-space:nowrap}.pbl span:nth-child(1){left:0}.pbl span:nth-child(2){left:50%;transform:translateX(-50%)}.pbl span:nth-child(3){right:0}
+.ledger{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
 .ledger small{display:block;margin-bottom:2px}
 .ledger b{font-family:var(--disp);font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 html[data-theme=dark] .ledger b{color:#fff}html[data-theme=dark] .ledger b.neg{color:#FF8A80}.ledger b.neg{color:var(--red)}
-.ledger>i{font-style:normal;font-family:var(--disp);font-size:30px;color:var(--grey);line-height:1;padding-bottom:2px}
-@media(max-width:480px){.hero .hl .hb{font-size:68px}.ledger b{font-size:26px}.ledger{gap:8px 12px}.pb.big{height:18px}.ledger>i:nth-of-type(2){display:none}.ledger>div:last-child{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}.ledger>div:last-child b{font-size:34px}}
-html[data-theme=dark] .kpis{gap:18px}
+.ledger>i{font-style:normal;font-family:var(--disp);font-size:28px;color:var(--grey);line-height:1;padding-bottom:2px}
+@media(max-width:480px){.hero .hl .hb{font-size:68px}.ledger b{font-size:24px}.ledger{gap:8px 12px}.pb.big{height:18px}.ledger>i:nth-of-type(2){display:none}.ledger>div:last-child{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}.ledger>div:last-child b{font-size:34px}}
+html[data-theme=dark] .kpis{gap:16px}
 html[data-theme=dark] tr.band td{background:transparent;color:var(--yellow);font-family:var(--disp);font-size:18px;font-weight:600;padding:12px 8px 4px;border-bottom:1px solid var(--ln)}
 html[data-theme=dark] tr.band:hover td{background:transparent}
 html[data-theme=dark] .mband{background:transparent;color:var(--yellow);font-family:var(--disp);font-size:18px;font-weight:600;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:10px 4px 4px}
@@ -335,17 +335,17 @@ html[data-theme=dark] tr.tot td{background:transparent;border-top:1px solid #3d3
 .mband.dropa{box-shadow:0 3px 0 var(--yellow)}
 tr.band.dropa td{box-shadow:inset 0 -3px 0 var(--yellow)}
 td.l .drg{margin-right:4px;padding:2px 6px 2px 0;vertical-align:middle}
-.hhq{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.hhb{height:28px;padding:0 7px;font-size:12px;white-space:nowrap}
+.hhq{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.hhb{height:28px;padding:0 8px;font-size:12px;white-space:nowrap}
 .hint.hh-err{color:var(--red)}
 label>#pdh-hint,label>#fh-hint{display:block;margin-top:4px}
 
 /* stock bien visible (v1.46) */
 .stk{display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:4px 0;margin:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:0}
 .stk .n{font-family:var(--disp);font-weight:700;font-size:44px;line-height:1;letter-spacing:.01em}
-.stk .u{font-size:15px;font-weight:600}
+.stk .u{font-size:14px;font-weight:600}
 .stk .how{margin-left:auto;font-size:12px;opacity:.7;text-decoration:underline dotted}
 .stk.sm{padding:0;margin:0;display:inline-flex}
-.stk.sm .n{font-size:22px;border-bottom:1px dotted currentColor}
+.stk.sm .n{font-size:20px;border-bottom:1px dotted currentColor}
 .stk:active{transform:scale(.97)}
 .eq{font-size:12px;opacity:.75;margin:0 0 4px}
 
@@ -358,12 +358,12 @@ label>#pdh-hint,label>#fh-hint{display:block;margin-top:4px}
 /* v1.53 · objetivos táctiles de 40 px en móvil */
 @media(max-width:700px){
 .btn,.ico,.tundo{min-height:40px}
-.ico{padding:7px 13px}
+.ico{padding:8px 13px}
 select,input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:40px}
 .tbtn{position:relative}.tbtn::after{content:'';position:absolute;left:-4px;right:-4px;top:-10px;bottom:-10px}
 .stk.sm{min-height:40px}
 }
-.npill{display:inline-block;min-width:1.7em;padding:1px 9px;margin-left:10px;border-radius:999px;background:var(--yellow);color:#111;font-weight:800;text-align:center}.nlab{margin-left:6px;font-weight:600;opacity:.9}
+.npill{display:inline-block;min-width:1.7em;padding:1px 8px;margin-left:10px;border-radius:999px;background:var(--yellow);color:#111;font-weight:600;text-align:center}.nlab{margin-left:6px;font-weight:600;opacity:.9}
 .i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
 .cv .i{width:12px;height:12px;vertical-align:-.1em}.drg .i{vertical-align:middle}
 ::selection{background:var(--yellow);color:var(--carbon)}
@@ -952,7 +952,7 @@ function openProd(id,tipo0){
     <label class="np">Coste extra (€)<input name="extra" type="number" step="any" value="${esc(p.extra)}"></label>
    </div>
    <div class="ko" style="margin-top:14px"><h3>Partes del kit</h3><div id="kr"></div></div>
-   <div class="np"><h3 style="margin-top:18px">Ficha interna de impresión</h3>
+   <div class="np"><h3 style="margin-top:16px">Ficha interna de impresión</h3>
     <div class="fg">
      <label>Horas por pieza<input name="horas" id="fh" type="text" autocomplete="off" value="${f.horas?esc(hrTxt(f.horas)):''}" oninput="hhHint(this);prodPreview()" onblur="hhBlur(this)">${hhField('fh')}</label>
      <label>Plástico manual (€/pieza)<input name="plasticoManual" type="number" step="any" value="${f.plasticoManual?esc(f.plasticoManual):''}"></label>
@@ -1242,7 +1242,7 @@ function wiRender(){
        ${a.st==='upd'?`<p class="hint">En tu app está como ${esc(a.ex.estado)}.</p>`:''}</div>`}).join('')||'<p class="hint">Nada que importar.</p>';
   }
   h+=`<details style="margin-top:14px"><summary><b>Cómo conectar tu hoja de Google</b></summary><div class="hint" style="margin-top:8px">
-   <ol style="padding-left:18px;margin:0">
+   <ol style="padding-left:16px;margin:0">
    <li>En «ELPUTORIDER ORDERS» crea una pestaña nueva y en la celda A1 pega:<br><code style="user-select:all;word-break:break-all">=QUERY(Sheet1!A:BZ;"select A,C,D,E,F,H,I,K,L,M,N,P,Q,R,S,T,U,Y,AO";1)</code><br>Así solo salen las columnas necesarias (sin direcciones, teléfonos ni correos). Quita la Y si no quieres ni el nombre.</li>
    <li>Archivo → Compartir → <b>Publicar en la Web</b> → elige <b>esa pestaña nueva</b> y formato <b>CSV</b> → Publicar.</li>
    <li>Copia el enlace, pégalo arriba y pulsa «Traer pedidos». No publiques la pestaña original: lleva datos personales.</li></ol>
@@ -1304,8 +1304,8 @@ function vFilamento(){
     it.forEach(f=>{const[k,t]=fEstado(f);
       const q=esc((fName(f)+' '+f.marca+' '+(f.etiquetas||[]).join(' ')+' '+f.material).toLowerCase());
       h+=mob?`<div class="lcard fc ${FSEL.has(f.id)?'selected':''}${co?' gcol':''}" data-q="${q}" data-id="${f.id}" data-mat="${esc(f.material)}"><div class="lr"><div class="cnm">${dh(f)}${cb(f)}${fSw(f,1)}<span><b>${esc(f.color||'(sin color)')}</b><span class="hint">${f.ref?'Ref. '+esc(f.ref)+' · ':''}${f.marca?esc(f.marca):'Sin marca'}</span></span></div>${k==='ok'?'':chip(k,t)}</div>
-        <div class="lr" style="margin-top:5px"><span>${tagChips(f)||'<span class="hint">sin etiquetas</span>'}</span><span class="rst"><b>${rl(num(f.gramos)/1000)}</b> <span class="hint">${n0(f.gramos)} g</span></span></div>
-        <div class="lr" style="margin-top:5px"><span class="hint">Mín. ${num(f.minimo)||'–'} · ${num(f.precio)?eur(f.precio):'sin precio'}</span><span><button class="ico" onclick="openFil('${f.id}')">Editar</button> <button class="ico" onclick="filPlus('${f.id}')">+1 rollo</button></span></div></div>`
+        <div class="lr" style="margin-top:4px"><span>${tagChips(f)||'<span class="hint">sin etiquetas</span>'}</span><span class="rst"><b>${rl(num(f.gramos)/1000)}</b> <span class="hint">${n0(f.gramos)} g</span></span></div>
+        <div class="lr" style="margin-top:4px"><span class="hint">Mín. ${num(f.minimo)||'–'} · ${num(f.precio)?eur(f.precio):'sin precio'}</span><span><button class="ico" onclick="openFil('${f.id}')">Editar</button> <button class="ico" onclick="filPlus('${f.id}')">+1 rollo</button></span></div></div>`
       :`<tr data-q="${q}" data-id="${f.id}" data-mat="${esc(f.material)}" class="${FSEL.has(f.id)?'selected':''}${co?' gcol':''}">${dr?`<td>${dh(f)}</td>`:''}${FSM?`<td>${cb(f)}</td>`:''}<td>${tagChips(f)}</td><td>${esc(f.marca)}</td><td class="l" style="white-space:normal;min-width:150px"><div class="cnm">${fSw(f,1)}<b>${esc(f.color||'(sin color)')}</b></div></td><td class="l">${f.ref?esc(f.ref):'<span class="hint">–</span>'}</td>
       <td class="l" title="Comprados en total: ${num(f.comprados)} rollos"><div class="rst"><b>${rl(num(f.gramos)/1000)}</b> <span class="hint">${n0(f.gramos)} g</span><span class="meter ${k==='ok'?'':k}" aria-hidden="true"><i style="width:${Math.max(3,Math.min(100,num(f.gramos)/FMX*100))}%"></i></span></div></td>
       <td>${num(f.minimo)||'–'}</td><td>${num(f.precio)?eur(f.precio):'<span class="hint">sin precio</span>'}</td><td>${eur(num(f.gramos)/1000*num(f.precio))}</td><td>${k==='ok'?'':chip(k,t)}</td>
@@ -1583,7 +1583,7 @@ function rmFils(ids){const set=new Set(ids);S.filamentos=S.filamentos.filter(x=>
 function fDelMany(){
   const ids=[...FSEL];if(!ids.length)return;const set=new Set(ids),fs=ids.map(fil).filter(Boolean);
   const nProd=S.productos.filter(p=>p.ficha&&(p.ficha.fils||[]).some(x=>set.has(x.fid))).length,nImp=S.impresiones.filter(i=>(i.consumo||[]).some(c=>set.has(c.fid))).length,g=fs.reduce((a,f)=>a+num(f.gramos),0);
-  ask('Borrar '+fs.length+(fs.length===1?' filamento':' filamentos'),`<p>Se borrarán <b>${fs.length}</b> filamentos (${n0(g)} g de stock):</p><ul style="margin:6px 0 10px 18px">${fs.slice(0,10).map(f=>`<li>${esc(fName(f))}${f.marca?' · '+esc(f.marca):''}</li>`).join('')}${fs.length>10?`<li>…y ${fs.length-10} más</li>`:''}</ul>${nProd?`<p>${nProd} producto(s) los usan en su ficha: se quitarán de la receta y su coste calculado cambiará.</p>`:''}${nImp?`<p>${nImp} impresión(es) del historial los usan y los mostrarán como borrados.</p>`:''}<p class="hint">Tendrás unos segundos para pulsar "Deshacer".</p>`,()=>{const sn=snapU();rmFils(ids);FSEL.clear();FSM=false;save();toastU(fs.length+' filamentos borrados.',sn);render()},'Borrar '+fs.length)}
+  ask('Borrar '+fs.length+(fs.length===1?' filamento':' filamentos'),`<p>Se borrarán <b>${fs.length}</b> filamentos (${n0(g)} g de stock):</p><ul style="margin:6px 0 10px 16px">${fs.slice(0,10).map(f=>`<li>${esc(fName(f))}${f.marca?' · '+esc(f.marca):''}</li>`).join('')}${fs.length>10?`<li>…y ${fs.length-10} más</li>`:''}</ul>${nProd?`<p>${nProd} producto(s) los usan en su ficha: se quitarán de la receta y su coste calculado cambiará.</p>`:''}${nImp?`<p>${nImp} impresión(es) del historial los usan y los mostrarán como borrados.</p>`:''}<p class="hint">Tendrás unos segundos para pulsar "Deshacer".</p>`,()=>{const sn=snapU();rmFils(ids);FSEL.clear();FSM=false;save();toastU(fs.length+' filamentos borrados.',sn);render()},'Borrar '+fs.length)}
 
 /* ---------- compras de filamento ---------- */
 let CP=null;
@@ -1651,7 +1651,7 @@ function cpUndo(id){
 }
 function cpHist(){
   if(!S.compras.length)return'';
-  return`<details class="hist" style="margin:18px 0 8px"><summary style="cursor:pointer;font-weight:bold;font-size:1.05em;padding:6px 0">Últimas compras <span class="hint">(${Math.min(8,S.compras.length)})</span></summary>`+S.compras.slice(0,8).map(c=>`<div class="lcard"><div class="lr"><b>${esc(fdate(c.fecha))}${c.nota?' · '+esc(c.nota):''}</b><b>${eur(c.total)}</b></div>
+  return`<details class="hist" style="margin:16px 0 8px"><summary style="cursor:pointer;font-weight:bold;font-size:1.05em;padding:6px 0">Últimas compras <span class="hint">(${Math.min(8,S.compras.length)})</span></summary>`+S.compras.slice(0,8).map(c=>`<div class="lcard"><div class="lr"><b>${esc(fdate(c.fecha))}${c.nota?' · '+esc(c.nota):''}</b><b>${eur(c.total)}</b></div>
    <div class="hint">${c.lineas.map(l=>`${n0(l.rollos)} × ${esc(fName(fil(l.fid)||{color:'(borrado)'}))}`).join(' · ')}</div>
    <div style="margin-top:6px"><button class="ico" onclick="cpUndo('${c.id}')">Deshacer</button></div></div>`).join('')+'</details>';
 }
@@ -1785,11 +1785,11 @@ async function importJSON(file){
 function resetAll(){ask('Volver a los datos iniciales','<p>Se borrarán todos los cambios (impresiones, pedidos, stock) y se cargarán de nuevo los datos que había en tu Excel. Exporta una copia antes si quieres conservarlos.</p>',()=>{const sn=snapU();S=fix(JSON.parse(JSON.stringify(SEED)));freezeOrders();save();toastU('Datos iniciales cargados.',sn);render()},'Restaurar')}
 
 /* ---------- sincronización con Supabase (sin login, con clave de acceso) ---------- */
-const APP_VERSION='1.71';
+const APP_VERSION='1.72';
 function novedadesHtml(){
   const it=APP_NOTAS.split(/\s(?=v\d+\.\d+ · )/).map(x=>x.trim()).filter(Boolean),li=a=>a.map(x=>{const m=x.match(/^(v\d+\.\d+) · (.*)$/);return m?`<li><b>${esc(m[1])}</b> · ${esc(m[2])}</li>`:`<li>${esc(x)}</li>`}).join('');
   return`<section class="nov"><p class="hint">Versión de la app: <b>v${APP_VERSION}</b></p><b>Novedades</b><ul>${li(it.slice(0,3))}</ul>${it.length>3?`<details><summary class="hint" style="cursor:pointer">Ver las ${it.length-3} versiones anteriores</summary><ul>${li(it.slice(3))}</ul></details>`:''}</section>`}
-const APP_NOTAS='v1.71 · Pedidos: el historial ya no muestra el número. v1.70 · Pedidos: el número de pedidos de cada bloque va en una píldora amarilla y el historial se puede plegar. v1.69 · Pedidos: «Para enviar» y «Por empaquetar» se pueden plegar y desplegar (se recuerda). v1.68 · Pedidos: botón «Gratis» en cada línea (pone el descuento al 100 %). v1.67 · Pedidos: ahora hay 4 estados. Pendiente (no toca stock), Empaquetado (aparta las piezas del stock sin contar como venta), Enviado (venta ya cobrada) y Cancelado. «Cobrado» se une a «Enviado» automáticamente. En Pedidos hay dos bloques: Para enviar y Por empaquetar. v1.66 · Aspecto: sin barra de color arriba en tarjetas y resúmenes (tema claro), iconos dibujados en el botón de tema y en «Leer archivo», y colores del tema oscuro pasados a variables. v1.65 · Aspecto: iconos dibujados (cerrar, comprobar, aviso, flechas de grupo, asa de arrastre) en vez de símbolos de texto y emojis, cajas con borde completo en lugar de barra lateral y color de selección con la paleta. v1.64 · Auditoría: contadores de grupo legibles en el tema claro, botones de tabla de 24 px, anillo de foco visible en los dos temas, etiqueta en el cuadro de Notas y un título principal por pantalla. v1.63 · Panel: cifra de inversión recuperada a tamaño grande, barra gruesa con marcas y la cuenta (beneficio − gastos = resultado) en grande. v1.62 · Pedidos: sección «Para enviar» con dirección (copiable), aviso de stock, nº de seguimiento y botón Marcar enviado; la dirección se importa de la hoja web y se edita en el pedido. v1.61 · Qué imprimir hoy: solo muestra lo que falta por fabricar; los productos ya cubiertos con stock quedan en un desplegable. v1.60 · Imprimir: tarjeta «Qué imprimir hoy» con lo que falta por fabricar para los pedidos Pendientes (packs y kits por sus piezas) y botón para imprimirlo con la cantidad puesta. v1.59 · Ajustes: «Volver a los datos iniciales» pasa a un bloque aparte, «Zona de peligro», lejos de Exportar copia. v1.58 · Menú superior ordenado por flujo de trabajo (Producción · Ventas · Resumen · Otros) con separadores. v1.57 · Productos: el botón Editar queda siempre a la derecha, haya o no Imprimir. v1.56 · Tablas: las columnas de números van alineadas a la derecha. v1.55 · Ajustes: los números se escriben con coma y el margen objetivo en % (60 en vez de 0,6). v1.54 · Ajustes: las novedades se pliegan y solo se ven las 3 últimas. v1.53 · Móvil: botones y campos de 40 px para pulsar con el dedo sin fallar. v1.52 · Teclado: Esc cierra los popups, el foco no se sale de ellos y vuelve al botón que los abrió; los popups se anuncian como diálogo y los avisos se leen en voz alta; la tecla / lleva al buscador. v1.51 · Panel: la cifra principal es la inversión recuperada (%), con la cuenta beneficio − gastos debajo, en lugar de un resultado negativo en rojo. v1.50 · Aviso visible para descargar una copia cuando llevas más de 7 días sin ella; la app pide al navegador que no borre sus datos. v1.49 · Productos: dos vistas (Stock y Rentabilidad) con menos columnas. Filamento: botones Editar y +1 rollo siempre visibles (sin la columna Comprados), y filtros de Marca, Etiqueta y Orden plegados en «Filtros». v1.48 · Arreglo: la cabecera fija ya no provoca scroll lateral en tablas anchas. v1.47 · Las cabeceras de las tablas se quedan fijas al hacer scroll (pantallas anchas). v1.46 · Productos: stock grande y claro, columna «En packs/kits» y desglose del cálculo al tocar el stock. v1.45 · Pedidos: botón «Importar pedidos web» (hoja de Google / CSV de Squarespace): asigna SKU a productos, evita duplicados y actualiza estados. v1.44 · Productos: botón Imprimir junto a Editar (abre Imprimir con ese producto y 1 pieza). v1.43 · Productos: columna Beneficio/pieza (precio − coste). v1.42 · Importes siempre con 2 decimales; el material de almacén cuenta en el coste aunque el producto no tenga filamentos ni horas; aviso si el coste manual lo tapa. v1.41 · Almacén: en la ficha el desplegable muestra cuántos quedan; en Imprimir el resumen indica cuánto usa, cuánto hay y cuánto quedará (avisa si falta). v1.40 · Almacén: botón Duplicar en la ficha del artículo. v1.38 · Almacén: notas por artículo con botón y ventana. v1.37 · Almacén: imanes y piezas que se restan solos al imprimir. v1.36 · Horas: escribe 1h30, 1:30, 45m o 1,5, con atajos +15 min, +30 min y +1 h. v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
+const APP_NOTAS='v1.72 · Aspecto: escala de tipografía más corta (16 tamaños en vez de 24), pesos de interfaz 500/600 y espaciado ajustado a la rejilla de 4 px. v1.71 · Pedidos: el historial ya no muestra el número. v1.70 · Pedidos: el número de pedidos de cada bloque va en una píldora amarilla y el historial se puede plegar. v1.69 · Pedidos: «Para enviar» y «Por empaquetar» se pueden plegar y desplegar (se recuerda). v1.68 · Pedidos: botón «Gratis» en cada línea (pone el descuento al 100 %). v1.67 · Pedidos: ahora hay 4 estados. Pendiente (no toca stock), Empaquetado (aparta las piezas del stock sin contar como venta), Enviado (venta ya cobrada) y Cancelado. «Cobrado» se une a «Enviado» automáticamente. En Pedidos hay dos bloques: Para enviar y Por empaquetar. v1.66 · Aspecto: sin barra de color arriba en tarjetas y resúmenes (tema claro), iconos dibujados en el botón de tema y en «Leer archivo», y colores del tema oscuro pasados a variables. v1.65 · Aspecto: iconos dibujados (cerrar, comprobar, aviso, flechas de grupo, asa de arrastre) en vez de símbolos de texto y emojis, cajas con borde completo en lugar de barra lateral y color de selección con la paleta. v1.64 · Auditoría: contadores de grupo legibles en el tema claro, botones de tabla de 24 px, anillo de foco visible en los dos temas, etiqueta en el cuadro de Notas y un título principal por pantalla. v1.63 · Panel: cifra de inversión recuperada a tamaño grande, barra gruesa con marcas y la cuenta (beneficio − gastos = resultado) en grande. v1.62 · Pedidos: sección «Para enviar» con dirección (copiable), aviso de stock, nº de seguimiento y botón Marcar enviado; la dirección se importa de la hoja web y se edita en el pedido. v1.61 · Qué imprimir hoy: solo muestra lo que falta por fabricar; los productos ya cubiertos con stock quedan en un desplegable. v1.60 · Imprimir: tarjeta «Qué imprimir hoy» con lo que falta por fabricar para los pedidos Pendientes (packs y kits por sus piezas) y botón para imprimirlo con la cantidad puesta. v1.59 · Ajustes: «Volver a los datos iniciales» pasa a un bloque aparte, «Zona de peligro», lejos de Exportar copia. v1.58 · Menú superior ordenado por flujo de trabajo (Producción · Ventas · Resumen · Otros) con separadores. v1.57 · Productos: el botón Editar queda siempre a la derecha, haya o no Imprimir. v1.56 · Tablas: las columnas de números van alineadas a la derecha. v1.55 · Ajustes: los números se escriben con coma y el margen objetivo en % (60 en vez de 0,6). v1.54 · Ajustes: las novedades se pliegan y solo se ven las 3 últimas. v1.53 · Móvil: botones y campos de 40 px para pulsar con el dedo sin fallar. v1.52 · Teclado: Esc cierra los popups, el foco no se sale de ellos y vuelve al botón que los abrió; los popups se anuncian como diálogo y los avisos se leen en voz alta; la tecla / lleva al buscador. v1.51 · Panel: la cifra principal es la inversión recuperada (%), con la cuenta beneficio − gastos debajo, en lugar de un resultado negativo en rojo. v1.50 · Aviso visible para descargar una copia cuando llevas más de 7 días sin ella; la app pide al navegador que no borre sus datos. v1.49 · Productos: dos vistas (Stock y Rentabilidad) con menos columnas. Filamento: botones Editar y +1 rollo siempre visibles (sin la columna Comprados), y filtros de Marca, Etiqueta y Orden plegados en «Filtros». v1.48 · Arreglo: la cabecera fija ya no provoca scroll lateral en tablas anchas. v1.47 · Las cabeceras de las tablas se quedan fijas al hacer scroll (pantallas anchas). v1.46 · Productos: stock grande y claro, columna «En packs/kits» y desglose del cálculo al tocar el stock. v1.45 · Pedidos: botón «Importar pedidos web» (hoja de Google / CSV de Squarespace): asigna SKU a productos, evita duplicados y actualiza estados. v1.44 · Productos: botón Imprimir junto a Editar (abre Imprimir con ese producto y 1 pieza). v1.43 · Productos: columna Beneficio/pieza (precio − coste). v1.42 · Importes siempre con 2 decimales; el material de almacén cuenta en el coste aunque el producto no tenga filamentos ni horas; aviso si el coste manual lo tapa. v1.41 · Almacén: en la ficha el desplegable muestra cuántos quedan; en Imprimir el resumen indica cuánto usa, cuánto hay y cuánto quedará (avisa si falta). v1.40 · Almacén: botón Duplicar en la ficha del artículo. v1.38 · Almacén: notas por artículo con botón y ventana. v1.37 · Almacén: imanes y piezas que se restan solos al imprimir. v1.36 · Horas: escribe 1h30, 1:30, 45m o 1,5, con atajos +15 min, +30 min y +1 h. v1.35 · Productos: arrastra ⠿ para ordenarlos o pasarlos a otro grupo. v1.34 · Grupos más discretos (texto claro, sin amarillo ni aviso al pasar el ratón). v1.33 · Estilo Taller: tipografía Barlow Condensed + IBM Plex Sans, menos cajas, esquinas rectas, iconos de línea, grupos en amarillo. v1.32 · Nueva piel oscura: cabecera con aviso de copia discreto, Panel con cifra principal, Filamento con menú Más y barra de nivel, estados vacíos. v1.31 · Botón Duplicar en la ficha de cada producto. v1.30 · Se quita la merma del coste y de Ajustes. v1.29 · Nombres de tipo: Pieza, Parte, Kit y Pack oferta. v1.28 · Productos agrupados y desplegables (Pasacables, Truss, Imanes, Soportes, Cajas) con buscador. v1.27 · Piezas y packs de piezas con receta, cambio opcional (tapa grande) en el pedido. v1.26 · Imprimir ya no resta del stock de filamento (se lleva a mano). v1.25 · Se quitan las tandas: productos e Imprimir van por pieza. v1.24 · Últimas compras plegable (cerrado), se quitan Stock a 0 / revisión / casillas ✓, Lista de compra tras Leer etiqueta. v1.23 · Los grupos de material (PLA, PETG…) se pliegan y despliegan al pulsarlos. v1.22 · Lista de compra (añadir por número Bambu o de tu lista, pasar a compra). v1.21 · Etiquetas al crear un filamento nuevo desde Registrar compra. v1.20 · El lector prueba también con la foto en alto contraste. v1.19 · El lector muestra qué ha leído cuando falla. v1.18 · Al leer la etiqueta pregunta cuántos rollos añades. v1.17 · «Leer etiqueta Bambu» abre la cámara y está junto a Registrar compra. v1.16 · Botón «Leer etiqueta Bambu»: foto de la caja → rellena el rollo (con opción de sumar o no a Comprados). v1.15 · Las flechas de Restante (gramos) suben de 1000 en 1000. v1.14 · Botón «Stock a 0» en Filamento (con Deshacer). v1.13 · Casilla de revisado en cada filamento para el inventario (contador, filtro «solo sin revisar» y botón para empezar de nuevo). v1.12 · Lista de filamento más compacta (filas más bajas, sin el nombre del color aproximado). v1.11 · Botón Detectar Bambu Lab: rellena el filamento a partir de la referencia (PLA, PETG, TPU y PC); material PC. v1.10 · Icono solo con la E; arrastrar filamentos para ordenarlos a tu gusto (orden por defecto). v1.09 · Enlace de conexión para sincronizar un navegador o dispositivo nuevo sin escribir los datos. v1.08 · App instalable (icono EPT, funciona sin conexión); filtros de material en su propia fila. v1.07 · Color y referencia por separado; columnas del filamento ordenables; botón Deshacer al borrar; el coste de cada pedido queda fijo; Panel filtrable por periodo; gastos con fecha. v1.06 · Selección múltiple y borrado en bloque de filamentos; arreglos de sincronización y de varias pestañas. v1.05 · Marca como lista desplegable. v1.04 · Pedidos con varios productos; el descuento y el precio de cada pedido cuentan en el beneficio. v1.03 · Color en muestra redondeada; Restante muestra rollos y gramos. v1.02 · La barra de stock ya no depende del total comprado. v1.01 · Logo ELPUTORIDER, nuevo orden del menú, registrar compras de filamento, banda de color en la tabla. (v1.1: sincronización, etiquetas, color visual.)';
 const SYNC_LS='ept_sync_v1';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 let SYST=null,SYMSG='',SYBUSY=false,syTimer=null;
